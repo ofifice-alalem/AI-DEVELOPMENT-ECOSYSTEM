@@ -48,7 +48,7 @@
 
 - [ ] **AC1 (R1):** One sponsor can sponsor two or more orphans simultaneously with separate contract rows.
 - [ ] **AC2 (R2):** Rate update rejects mismatched `orphan_share + association_share != total_amount` (`422`) and preserves old rate versions.
-- [ ] **AC3 (R3):** Overlapping sponsorship returns `409` without override and succeeds with documented `overlap_override_by` when authorized.
+- [ ] **AC3 (R3):** Overlapping sponsorship returns `409` without override and succeeds with documented `overlap_override_by` when authorized; creation locks the `orphans` row (`lockForUpdate()`) inside `DB::transaction()` to prevent concurrent overlap races.
 - [ ] **AC4 (R4):** Ending sponsorship A and creating sponsorship B keeps both rows visible in orphan history.
 - [ ] **AC5 (R5):** Alert generator flags an orphan within `alert_months_before` of crossing bracket boundary without duplicating open alerts.
 

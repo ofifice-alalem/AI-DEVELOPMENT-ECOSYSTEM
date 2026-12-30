@@ -27,17 +27,17 @@ Canonical source of truth for all business rules derived from the master functio
 - **BR-01:** Orphan and sponsor profiles are strictly independent; creating or ending a sponsorship never merges or deletes either profile.
 - **BR-02:** Every orphan receives a unique, immutable `orphan_code`; every sponsor receives a unique, immutable `sponsor_code`.
 - **BR-03:** Complete historical records are preserved: terminated beneficiaries, ended sponsorships, past guardians, and financial records are never hard-deleted.
-- **BR-04:** Changing an orphan's guardian closes the previous guardian's `effective_to` date and records a new active guardian row. Only the active guardian may receive disbursements unless a documented exception is approved.
+- **BR-04:** Changing an orphan's guardian closes the previous guardian's `effective_to` date and records a new active guardian row in the **same transaction**. Closing the current guardian without assigning a replacement is forbidden unless the orphan's benefit is `terminated`. Only the active guardian may receive disbursements unless a documented exception is approved.
 
 ### Sponsorship Lifecycle & Coverage
-- **BR-05:** Prevent overlapping active sponsorships for the same orphan on the same date period without an explicit documented override/permission.
+- **BR-05:** Prevent overlapping active sponsorships for the same orphan on the same date period without an explicit documented override/permission. Sponsorship creation must execute inside `DB::transaction()` and lock the parent `orphans` row (`lockForUpdate()`) before running the overlap check to eliminate concurrency races.
 - **BR-06:** When a sponsor stops, record `end_date` and `end_reason`. A returning/new sponsor always creates a **new** sponsorship record; past gaps remain visible.
 - **BR-07:** When covering past unpaid months under a new sponsorship, verify none of those `(orphan_id, billing_month)` pairs were already collected on a non-reversed receipt. Mark them explicitly as retroactive coverage without silently rewriting the new sponsorship's start date.
 - **BR-08:** Terminating a family/orphan benefit records `benefit_end_date` and `benefit_end_reason`, flags any remaining un-disbursed orphan balance for settlement review, and retains all history.
 
 ### Age Brackets, Rates & Policies
 - **BR-09:** Age brackets and sponsorship amounts are configurable and effective-dated (`effective_from` / `effective_to`). Updating a rate never recalculates past months retroactively.
-- **BR-10:** Generate advance alerts (default: 3 months prior, configurable) before an orphan crosses into a higher age bracket, showing current rate, new rate, and effective date.
+- **BR-10:** Generate advance alerts (default: 3 months prior, configurable) before an orphan crosses into a higher age bracket, showing current rate, new rate, and effective date. Alert generation runs daily via Laravel Scheduler (plus safe manual trigger), must be **idempotent** (never duplicate open alerts even after missed days), and handled alerts transition to `acknowledged`/`resolved` while preserving history.
 - **BR-11:** Default end-of-sponsorship policy (configurable): boys end at age 18; girls may continue past 18 until marriage, employment, or approved independence. Exceptions require documented administrative approval.
 
 ### Financial Separation & Non-Destructive Corrections

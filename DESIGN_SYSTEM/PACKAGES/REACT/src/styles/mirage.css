@@ -65,6 +65,7 @@
     --status-warning: 30 95% 36%;
     --status-info: 201 98% 34%;
     --status-error: 0 82% 44%;
+    --status-update: 217 91% 48%;
 
     /* Borders & Focus */
     --border: 215 24% 82%;
@@ -173,6 +174,7 @@
     --status-warning: 38 96% 58%;
     --status-info: 198 96% 60%;
     --status-error: 0 88% 64%;
+    --status-update: 217 91% 64%;
 
     --border: 215 18% 25%;
     --input: 215 18% 29%;

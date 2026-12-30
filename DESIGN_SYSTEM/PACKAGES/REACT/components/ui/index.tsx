@@ -446,9 +446,9 @@ const alertMeta: Record<
     Icon: AlertCircle,
   },
   update: {
-    border: 'border-blue-500/55',
-    iconCls: 'text-blue-600 dark:text-blue-400',
-    timerCls: 'bg-blue-500',
+    border: 'border-status-update/55',
+    iconCls: 'text-status-update',
+    timerCls: 'bg-status-update',
     Icon: Pencil,
   },
 };
@@ -556,6 +556,264 @@ export const ToastContainer: React.FC<{ toasts: ToastItem[]; onDismiss: (id: str
           </div>
         );
       })}
+    </div>
+  );
+};
+
+/* ---------- Avatar (image or initials fallback) ---------- */
+export interface AvatarProps {
+  src?: string;
+  name: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+const avatarSizes: Record<'sm' | 'md' | 'lg', string> = {
+  sm: 'h-8 w-8 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-12 w-12 text-base',
+};
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 1);
+  return `${parts[0][0]}${parts[1][0]}`;
+}
+
+export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md', className }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  return (
+    <span
+      title={name}
+      aria-label={name}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-badge)] border border-border bg-primary-subtle text-primary-subtle-foreground font-bold select-none',
+        avatarSizes[size],
+        className
+      )}
+    >
+      {src && !imgFailed ? (
+        <img src={src} alt={name} className="h-full w-full object-cover" onError={() => setImgFailed(true)} />
+      ) : (
+        getInitials(name)
+      )}
+    </span>
+  );
+};
+
+/* ---------- DropdownMenu (Portal action menu & user account menu) ---------- */
+export interface DropdownMenuItem {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  destructive?: boolean;
+  onSelect: () => void;
+}
+
+export interface DropdownMenuProps {
+  trigger: React.ReactNode;
+  items: DropdownMenuItem[];
+  header?: React.ReactNode;
+  align?: 'start' | 'end';
+  className?: string;
+}
+
+export const DropdownMenu: React.FC<DropdownMenuProps> = ({
+  trigger,
+  items,
+  header,
+  align = 'end',
+  className,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const MENU_WIDTH = 224;
+
+  const updatePos = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const rawLeft = align === 'end' ? rect.left : rect.right - MENU_WIDTH;
+    const clampedLeft = Math.min(Math.max(rawLeft, 12), window.innerWidth - MENU_WIDTH - 12);
+    setCoords({ top: rect.bottom + 8, left: clampedLeft });
+  };
+
+  useLayoutEffect(() => {
+    if (open) updatePos();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', updatePos, true);
+    window.addEventListener('resize', updatePos);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', updatePos, true);
+      window.removeEventListener('resize', updatePos);
+    };
+  }, [open]);
+
+  return (
+    <div ref={triggerRef} className={cn('inline-flex', className)}>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen((o) => !o);
+          }
+        }}
+        className="inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[var(--radius-control)]"
+      >
+        {trigger}
+      </div>
+
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            dir="rtl"
+            style={{ position: 'fixed', top: coords.top, left: coords.left, width: `${MENU_WIDTH}px` }}
+            className="glass-popover anim-popover-in z-[200] overflow-hidden"
+          >
+            {header && <div className="px-3.5 py-3 border-b border-border">{header}</div>}
+            <div className="divide-y divide-border/60">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    item.onSelect();
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    'w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right transition-colors',
+                    item.destructive
+                      ? 'text-status-error hover:bg-status-error/10'
+                      : 'text-foreground hover:bg-primary/15'
+                  )}
+                >
+                  {item.icon && <span className="shrink-0 opacity-85">{item.icon}</span>}
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+};
+
+/* ---------- Tabs (segmented architectural or underline tab bar) ---------- */
+export interface TabItem {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  count?: number | string;
+  content: React.ReactNode;
+}
+
+export interface TabsProps {
+  items: TabItem[];
+  activeId: string;
+  onChange: (id: string) => void;
+  variant?: 'segmented' | 'underline';
+  className?: string;
+}
+
+export const Tabs: React.FC<TabsProps> = ({
+  items,
+  activeId,
+  onChange,
+  variant = 'segmented',
+  className,
+}) => {
+  const active = items.find((i) => i.id === activeId) ?? items[0];
+  return (
+    <div className={cn('space-y-5', className)}>
+      <div
+        role="tablist"
+        className={cn(
+          variant === 'segmented'
+            ? 'inline-flex flex-wrap items-center gap-1 p-1 rounded-[var(--radius-control)] border border-border bg-secondary/45'
+            : 'flex flex-wrap items-center gap-1 border-b border-border overflow-x-auto'
+        )}
+      >
+        {items.map((item) => {
+          const isActive = item.id === active?.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(item.id)}
+              className={cn(
+                'inline-flex items-center gap-2 text-sm transition-all duration-150 whitespace-nowrap cursor-pointer',
+                variant === 'segmented'
+                  ? cn(
+                      'px-4 py-2 rounded-[calc(var(--radius-control)*0.8)] border',
+                      isActive
+                        ? 'bg-background text-foreground font-bold border-primary/50 shadow-sm'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-background/50 font-medium'
+                    )
+                  : cn(
+                      'px-4 py-3 border-b-2 -mb-px font-medium',
+                      isActive
+                        ? 'border-primary text-foreground font-bold'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    )
+              )}
+            >
+              {item.icon && (
+                <span className={cn('shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')}>
+                  {item.icon}
+                </span>
+              )}
+              <span>{item.label}</span>
+              {item.count !== undefined && (
+                <span
+                  dir="ltr"
+                  className={cn(
+                    'font-numeral text-[11px] px-1.5 py-0.5 rounded-[var(--radius-badge)] border leading-none',
+                    isActive
+                      ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border'
+                      : 'bg-background/60 text-muted-foreground border-border'
+                  )}
+                >
+                  {item.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {active && (
+        <div role="tabpanel" className="anim-fade-in">
+          {active.content}
+        </div>
+      )}
     </div>
   );
 };

@@ -91,6 +91,7 @@ Reference baseline uses HSL custom properties so every surface and theme stays c
 | `--status-warning` | `30 95% 36%` | `38 96% 58%` |
 | `--status-info` | `201 98% 34%` | `198 96% 60%` |
 | `--status-error` | `0 82% 44%` | `0 88% 64%` |
+| `--status-update` | `217 91% 48%` | `217 91% 64%` |
 
 ### Sidebar Tokens
 

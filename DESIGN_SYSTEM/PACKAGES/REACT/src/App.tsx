@@ -16,12 +16,17 @@ import {
   Search,
   Sparkles,
   History,
+  User,
+  Settings,
+  LogOut,
+  MoreVertical,
 } from 'lucide-react';
 import { ACCENT_PRESETS, applyAccentPreset, type AccentPreset } from './lib/utils';
 import {
   Alert,
   AnnualPaymentTimeline,
   AppLayout,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -33,6 +38,7 @@ import {
   DatePicker,
   Dialog,
   Drawer,
+  DropdownMenu,
   EmptyState,
   Footer,
   FormField,
@@ -55,6 +61,7 @@ import {
   StatusBadge,
   SummaryCard,
   Switch,
+  Tabs,
   Textarea,
   ToastContainer,
   Tooltip,
@@ -172,6 +179,7 @@ export default function App() {
   const [checkedB, setCheckedB] = useState(false);
   const [switchA, setSwitchA] = useState(true);
   const [switchB, setSwitchB] = useState(false);
+  const [activeTab, setActiveTab] = useState('records');
 
   // Forms state
   const [formName, setFormName] = useState('');
@@ -310,6 +318,26 @@ export default function App() {
                 >
                   {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </IconButton>
+                <DropdownMenu
+                  align="end"
+                  header={
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-bold text-foreground">محمد علي</p>
+                      <p className="text-xs text-muted-foreground" dir="ltr">admin@company.com</p>
+                    </div>
+                  }
+                  trigger={
+                    <div className="inline-flex items-center gap-2 border border-border rounded-[var(--radius-control)] pl-3 pr-1.5 py-1 hover:border-primary/60 transition-colors">
+                      <Avatar name="محمد علي" size="sm" />
+                      <span className="hidden sm:inline text-xs font-medium text-foreground">محمد علي</span>
+                    </div>
+                  }
+                  items={[
+                    { id: 'profile', label: 'الملف الشخصي', icon: <User className="h-4 w-4" />, onSelect: () => pushToast('الملف الشخصي', 'تم فتح صفحة الحساب.', 'info') },
+                    { id: 'settings', label: 'إعدادات الحساب', icon: <Settings className="h-4 w-4" />, onSelect: () => pushToast('الإعدادات', 'تم فتح إعدادات النظام.', 'info') },
+                    { id: 'logout', label: 'تسجيل الخروج', icon: <LogOut className="h-4 w-4" />, destructive: true, onSelect: () => pushToast('تسجيل الخروج', 'تم تسجيل الخروج بنجاح.', 'warning') },
+                  ]}
+                />
               </>
             }
           />
@@ -542,6 +570,31 @@ export default function App() {
                 </div>
               </ContentCard>
             </div>
+
+            <ContentCard
+              title="الأفاتار وقائمة الإجراءات (Avatar & DropdownMenu)"
+              subtitle="مناسب لحساب المستخدم في الهيدر وقوائم صفوف الجدول"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <Avatar name="عمر خالد" size="sm" />
+                  <Avatar name="سارة يوسف" size="md" />
+                  <Avatar name="عبد الله الأحمد" size="lg" />
+                </div>
+                <DropdownMenu
+                  trigger={
+                    <IconButton variant="outline" size="md" label="المزيد من الإجراءات">
+                      <MoreVertical className="h-4 w-4" />
+                    </IconButton>
+                  }
+                  items={[
+                    { id: 'view', label: 'عرض الملف', icon: <User className="h-4 w-4" />, onSelect: () => pushToast('عرض', 'تم فتح الملف.', 'info') },
+                    { id: 'edit', label: 'تعديل البيانات', icon: <Settings className="h-4 w-4" />, onSelect: () => pushToast('تعديل', 'تم فتح وضع التعديل.', 'update') },
+                    { id: 'del', label: 'حذف السجل', icon: <Trash2 className="h-4 w-4" />, destructive: true, onSelect: () => setConfirmOpen(true) },
+                  ]}
+                />
+              </div>
+            </ContentCard>
           </div>
         )}
 
@@ -626,180 +679,216 @@ export default function App() {
               }
             />
 
-            <ContentCard
-              title="سجل الفواتير"
-              subtitle="يدعم البحث الفوري، درج التصفية الجانبي، وحالات العرض الثلاث."
-              action={
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="h-3.5 w-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setPage(1);
-                      }}
-                      placeholder="بحث بالاسم أو المرجع..."
-                      className="h-8 pr-8 w-52 text-xs"
+            <Tabs
+              activeId={activeTab}
+              onChange={setActiveTab}
+              items={[
+                {
+                  id: 'records',
+                  label: 'جدول الفواتير',
+                  icon: <Table2 className="h-4 w-4" />,
+                  count: filteredRecords.length,
+                  content: (
+                    <ContentCard
+                      title="سجل الفواتير"
+                      subtitle="يدعم البحث الفوري، درج التصفية الجانبي، وحالات العرض الثلاث."
+                      action={
+                        <div className="flex items-center gap-2">
+                          <div className="relative">
+                            <Search className="h-3.5 w-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                              value={searchQuery}
+                              onChange={(e) => {
+                                setSearchQuery(e.target.value);
+                                setPage(1);
+                              }}
+                              placeholder="بحث بالاسم أو المرجع..."
+                              className="h-8 pr-8 w-52 text-xs"
+                            />
+                          </div>
+                          <Button variant="outline" size="sm" onClick={() => setFilterDrawerOpen(true)}>
+                            <Filter className="h-3.5 w-3.5" />
+                            تصفية
+                          </Button>
+                        </div>
+                      }
+                    >
+                      {tableMode === 'loading' ? (
+                        <LoadingState />
+                      ) : tableMode === 'empty' ? (
+                        <EmptyState
+                          title="لا توجد فواتير مطابقة"
+                          description="جرّب تعديل معايير البحث أو إضافة فاتورة جديدة."
+                          action={<Button size="sm" onClick={() => setTableMode('normal')}>استعادة البيانات</Button>}
+                        />
+                      ) : (
+                        <>
+                          <DataTable columns={columns} data={pagedRecords} rowKey={(r) => r.id} />
+                          <Pagination page={page} totalPages={totalPages} totalItems={filteredRecords.length} onPageChange={setPage} />
+                        </>
+                      )}
+                    </ContentCard>
+                  ),
+                },
+                {
+                  id: 'cards',
+                  label: 'عرض البطاقات',
+                  icon: <LayoutDashboard className="h-4 w-4" />,
+                  count: 9,
+                  content: (
+                    <div className="space-y-8">
+                      <section className="space-y-4">
+                        <div className="space-y-1">
+                          <h2 className="text-sm font-bold text-foreground">
+                            التصميم الأول — بطاقات بعنوان ومحتوى
+                          </h2>
+                          <p className="text-xs text-muted-foreground">
+                            توزيع متوازن لعنوان واضح، وصف مختصر، وتذييل مفصول بخط رفيع.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                          {[
+                            {
+                              title: 'إدارة الفواتير الدورية',
+                              meta: '01',
+                              body: 'إصدار الفواتير وجدولة التحصيل التلقائي للعملاء حسب دورة الاشتراك المعتمدة دون تدخل يدوي.',
+                              footer: 'آخر تحديث: اليوم',
+                            },
+                            {
+                              title: 'سجل الصلاحيات والأدوار',
+                              meta: '02',
+                              body: 'التحكم الدقيق في صلاحيات الوصول لكل مستخدم وقسم مع تتبع كامل لكل عملية تعديل أو اعتماد.',
+                              footer: '4 أدوار فعالة',
+                            },
+                            {
+                              title: 'التقارير المالية الشهرية',
+                              meta: '03',
+                              body: 'تجميع الإيرادات والمصروفات وصافي الأداء في ملخصات واضحة جاهزة للمراجعة والتصدير.',
+                              footer: 'تقرير ديسمبر',
+                            },
+                          ].map((c) => (
+                            <MediaCard
+                              key={c.meta}
+                              title={c.title}
+                              meta={c.meta}
+                              body={c.body}
+                              action={
+                                <>
+                                  <span className="text-xs text-muted-foreground">{c.footer}</span>
+                                  <Button variant="outline" size="sm">
+                                    فتح
+                                  </Button>
+                                </>
+                              }
+                            />
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="space-y-4 pt-6 border-t border-border/60">
+                        <div className="space-y-1">
+                          <h2 className="text-sm font-bold text-foreground">
+                            التصميم الثاني — بطاقات بصورة وعنوان
+                          </h2>
+                          <p className="text-xs text-muted-foreground">
+                            مناسبة لعرض التصنيفات، القوالب، أو العناصر البصرية التي لا تحتاج وصفاً طويلاً.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                          {[
+                            { title: 'باقة الأعمال السحابية', num: '01', grad: 'from-primary/20 via-secondary to-accent/15' },
+                            { title: 'منظومة نقاط البيع', num: '02', grad: 'from-accent/25 via-secondary to-primary/15' },
+                            { title: 'لوحة تحليلات الأداء', num: '03', grad: 'from-primary/15 via-secondary to-foreground/10' },
+                          ].map((c) => (
+                            <MediaCard
+                              key={c.num}
+                              title={c.title}
+                              meta={c.num}
+                              image={
+                                <div className={`h-full w-full flex items-center justify-center bg-gradient-to-br ${c.grad}`}>
+                                  <span className="hero-numeral text-6xl">{c.num}</span>
+                                </div>
+                              }
+                            />
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="space-y-4 pt-6 border-t border-border/60">
+                        <div className="space-y-1">
+                          <h2 className="text-sm font-bold text-foreground">
+                            التصميم الثالث — بطاقات بصورة وعنوان ومحتوى
+                          </h2>
+                          <p className="text-xs text-muted-foreground">
+                            مناسبة للمنتجات، المشاريع، والمقالات مع فاصل واضح لإجراء التصفح.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                          {[
+                            {
+                              title: 'وحدة إدارة الاشتراكات',
+                              num: '01',
+                              body: 'متابعة حالة التراخيص والخطط والتنبيهات المسبقة قبل انتهاء المدة التعاقدية.',
+                              meta: 'الإصدار 2.4',
+                              grad: 'from-primary/20 via-secondary to-accent/20',
+                            },
+                            {
+                              title: 'منصة المخزون والمستودعات',
+                              num: '02',
+                              body: 'تتبع الكميات وحركة الأصناف بين الفروع مع سجل تدقيق فوري لكل عملية تحويل.',
+                              meta: 'الإصدار 1.9',
+                              grad: 'from-accent/25 via-secondary to-primary/15',
+                            },
+                            {
+                              title: 'محرك التقارير الموحد',
+                              num: '03',
+                              body: 'توليد تقارير تنفيذية وجداول تفصيلية متوافقة مع الهوية البصرية الموحدة.',
+                              meta: 'الإصدار 3.0',
+                              grad: 'from-foreground/10 via-secondary to-accent/20',
+                            },
+                          ].map((c) => (
+                            <MediaCard
+                              key={c.num}
+                              title={c.title}
+                              body={c.body}
+                              image={
+                                <div className={`h-full w-full flex items-center justify-center bg-gradient-to-br ${c.grad}`}>
+                                  <span className="hero-numeral text-6xl">{c.num}</span>
+                                </div>
+                              }
+                              action={
+                                <>
+                                  <span className="font-numeral text-xs text-muted-foreground" dir="ltr">
+                                    {c.meta}
+                                  </span>
+                                  <Button size="sm">عرض التفاصيل</Button>
+                                </>
+                              }
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    </div>
+                  ),
+                },
+                {
+                  id: 'summary',
+                  label: 'ملخص إحصائي',
+                  icon: <History className="h-4 w-4" />,
+                  count: 4,
+                  content: (
+                    <ConnectedKpiBar
+                      items={[
+                        { label: 'إجمالي الفواتير', value: String(SAMPLE_RECORDS.length) },
+                        { label: 'فواتير نشطة', value: String(SAMPLE_RECORDS.filter((r) => r.status === 'active').length) },
+                        { label: 'قيد المراجعة', value: String(SAMPLE_RECORDS.filter((r) => r.status === 'warning').length) },
+                        { label: 'متأخرة', value: String(SAMPLE_RECORDS.filter((r) => r.status === 'error').length) },
+                      ]}
                     />
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => setFilterDrawerOpen(true)}>
-                    <Filter className="h-3.5 w-3.5" />
-                    تصفية
-                  </Button>
-                </div>
-              }
-            >
-              {tableMode === 'loading' ? (
-                <LoadingState />
-              ) : tableMode === 'empty' ? (
-                <EmptyState
-                  title="لا توجد فواتير مطابقة"
-                  description="جرّب تعديل معايير البحث أو إضافة فاتورة جديدة."
-                  action={<Button size="sm" onClick={() => setTableMode('normal')}>استعادة البيانات</Button>}
-                />
-              ) : (
-                <>
-                  <DataTable columns={columns} data={pagedRecords} rowKey={(r) => r.id} />
-                  <Pagination page={page} totalPages={totalPages} totalItems={filteredRecords.length} onPageChange={setPage} />
-                </>
-              )}
-            </ContentCard>
-
-            {/* Card Design 1: Title + Body */}
-            <section className="space-y-4 pt-6 border-t border-border/60">
-              <div className="space-y-1">
-                <h2 className="text-sm font-bold text-foreground">
-                  التصميم الأول — بطاقات بعنوان ومحتوى
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  توزيع متوازن لعنوان واضح، وصف مختصر، وتذييل مفصول بخط رفيع.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                {[
-                  {
-                    title: 'إدارة الفواتير الدورية',
-                    meta: '01',
-                    body: 'إصدار الفواتير وجدولة التحصيل التلقائي للعملاء حسب دورة الاشتراك المعتمدة دون تدخل يدوي.',
-                    footer: 'آخر تحديث: اليوم',
-                  },
-                  {
-                    title: 'سجل الصلاحيات والأدوار',
-                    meta: '02',
-                    body: 'التحكم الدقيق في صلاحيات الوصول لكل مستخدم وقسم مع تتبع كامل لكل عملية تعديل أو اعتماد.',
-                    footer: '4 أدوار فعالة',
-                  },
-                  {
-                    title: 'التقارير المالية الشهرية',
-                    meta: '03',
-                    body: 'تجميع الإيرادات والمصروفات وصافي الأداء في ملخصات واضحة جاهزة للمراجعة والتصدير.',
-                    footer: 'تقرير ديسمبر',
-                  },
-                ].map((c) => (
-                  <MediaCard
-                    key={c.meta}
-                    title={c.title}
-                    meta={c.meta}
-                    body={c.body}
-                    action={
-                      <>
-                        <span className="text-xs text-muted-foreground">{c.footer}</span>
-                        <Button variant="outline" size="sm">
-                          فتح
-                        </Button>
-                      </>
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* Card Design 2: Image + Title */}
-            <section className="space-y-4 pt-6 border-t border-border/60">
-              <div className="space-y-1">
-                <h2 className="text-sm font-bold text-foreground">
-                  التصميم الثاني — بطاقات بصورة وعنوان
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  مناسبة لعرض التصنيفات، القوالب، أو العناصر البصرية التي لا تحتاج وصفاً طويلاً.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                {[
-                  { title: 'باقة الأعمال السحابية', num: '01', grad: 'from-primary/20 via-secondary to-accent/15' },
-                  { title: 'منظومة نقاط البيع', num: '02', grad: 'from-accent/25 via-secondary to-primary/15' },
-                  { title: 'لوحة تحليلات الأداء', num: '03', grad: 'from-primary/15 via-secondary to-foreground/10' },
-                ].map((c) => (
-                  <MediaCard
-                    key={c.num}
-                    title={c.title}
-                    meta={c.num}
-                    image={
-                      <div className={`h-full w-full flex items-center justify-center bg-gradient-to-br ${c.grad}`}>
-                        <span className="hero-numeral text-6xl">{c.num}</span>
-                      </div>
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* Card Design 3: Image + Title + Body */}
-            <section className="space-y-4 pt-6 border-t border-border/60">
-              <div className="space-y-1">
-                <h2 className="text-sm font-bold text-foreground">
-                  التصميم الثالث — بطاقات بصورة وعنوان ومحتوى
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  مناسبة للمنتجات، المشاريع، والمقالات مع فاصل واضح لإجراء التصفح.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                {[
-                  {
-                    title: 'وحدة إدارة الاشتراكات',
-                    num: '01',
-                    body: 'متابعة حالة التراخيص والخطط والتنبيهات المسبقة قبل انتهاء المدة التعاقدية.',
-                    meta: 'الإصدار 2.4',
-                    grad: 'from-primary/20 via-secondary to-accent/20',
-                  },
-                  {
-                    title: 'منصة المخزون والمستودعات',
-                    num: '02',
-                    body: 'تتبع الكميات وحركة الأصناف بين الفروع مع سجل تدقيق فوري لكل عملية تحويل.',
-                    meta: 'الإصدار 1.9',
-                    grad: 'from-accent/25 via-secondary to-primary/15',
-                  },
-                  {
-                    title: 'محرك التقارير الموحد',
-                    num: '03',
-                    body: 'توليد تقارير تنفيذية وجداول تفصيلية متوافقة مع الهوية البصرية الموحدة.',
-                    meta: 'الإصدار 3.0',
-                    grad: 'from-foreground/10 via-secondary to-accent/20',
-                  },
-                ].map((c) => (
-                  <MediaCard
-                    key={c.num}
-                    title={c.title}
-                    body={c.body}
-                    image={
-                      <div className={`h-full w-full flex items-center justify-center bg-gradient-to-br ${c.grad}`}>
-                        <span className="hero-numeral text-6xl">{c.num}</span>
-                      </div>
-                    }
-                    action={
-                      <>
-                        <span className="font-numeral text-xs text-muted-foreground" dir="ltr">
-                          {c.meta}
-                        </span>
-                        <Button size="sm">عرض التفاصيل</Button>
-                      </>
-                    }
-                  />
-                ))}
-              </div>
-            </section>
+                  ),
+                },
+              ]}
+            />
           </div>
         )}
 

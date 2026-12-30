@@ -82,6 +82,7 @@ export default {
           warning: 'hsl(var(--status-warning) / <alpha-value>)',
           info: 'hsl(var(--status-info) / <alpha-value>)',
           error: 'hsl(var(--status-error) / <alpha-value>)',
+          update: 'hsl(var(--status-update) / <alpha-value>)',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

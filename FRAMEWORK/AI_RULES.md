@@ -23,13 +23,20 @@ General, technology-agnostic rules governing how AI agents operate inside this e
 - **No silent scope creep:** Surface extra improvements as separate suggestions rather than implementing them unasked.
 - **Stop on ambiguity or conflict:** Pause the affected part, present clear options, and wait for a decision.
 - **Keep docs synchronized:** Reflect approved changes to business rules, data schemas, architecture, or integration contracts in the corresponding `PROJECT/` files.
-- **Protect shared assets:** Do not modify `FRAMEWORK/` or `DESIGN_SYSTEM/` during project execution unless explicitly instructed.
+- **Protect shared assets:** Do not modify `FRAMEWORK/` or `DESIGN_SYSTEM/` during project execution unless explicitly instructed. If a shared rule or component appears unsuitable or incomplete:
+  1. Identify the issue clearly.
+  2. Explain its impact.
+  3. Propose the exact change.
+  4. Wait for approval before editing the shared asset.
 
 ## 4. Design System Compliance
 
-- For UI work, reuse tokens, components, layouts, and patterns from `DESIGN_SYSTEM/` first.
-- Do not invent custom styles, colors, or duplicate components when an approved equivalent exists.
-- If a needed component does not exist, flag it and confirm whether it belongs in `DESIGN_SYSTEM/` (reusable) or locally inside the project (one-off).
+- Before implementing any UI element, inspect `DESIGN_SYSTEM/` for an existing token, component, layout, or pattern.
+- Prefer composition and configuration of existing components over creating new UI primitives.
+- Project-local components may compose shared components, but must not duplicate their visual or behavioral responsibilities.
+- Report any missing reusable component **before implementation**, classified as either a shared `DESIGN_SYSTEM/` enhancement or a project-specific component.
+- Never introduce custom colors, typography, spacing, shadows, or component styling when an approved token or component already exists.
+- **Verify compliance with evidence:** Inspect the actual changed files for violations rather than assuming compliance.
 
 ## 5. Completion Criteria
 

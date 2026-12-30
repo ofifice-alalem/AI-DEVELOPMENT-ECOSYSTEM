@@ -25,7 +25,7 @@ List the main functional areas (modules or workflows):
 
 ## 4. Technical Stack & Architecture Choice
 
-*(Project-specific decisions live here—not in `FRAMEWORK/`.)*
+*(High-level summary of the technology decision only. Detailed architecture lives exclusively in `PROJECT/ARCHITECTURE.md`—do not duplicate it here.)*
 
 - **Backend / Server:** `<chosen technology or architecture>`
 - **Frontend / UI:** `<chosen technology and DESIGN_SYSTEM integration>`

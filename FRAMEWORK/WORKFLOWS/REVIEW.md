@@ -8,12 +8,21 @@ Confirm with evidence that the implementation satisfies `SPEC.md`, meets enginee
 
 ## Required Context
 
+- `FRAMEWORK/AI_RULES.md`
 - `PROJECT/phases/<phase>/SPEC.md`
 - `FRAMEWORK/CORE/ENGINEERING.md`
 - `FRAMEWORK/CORE/DATA_AND_SECURITY.md`
 - `FRAMEWORK/CORE/TESTING_AND_DOCS.md`
 - Actual code diff / changed files and test execution output
 - Relevant `DESIGN_SYSTEM/` docs (if UI changed)
+
+> Whenever practical, run this review in a **separate session or independent agent** to avoid blind spots from the implementation turn.
+
+## Verification Discipline
+
+- Inspect the **actual diff** of changed files—do not rely solely on the implementer's summary.
+- Flag any file modified outside the `SPEC.md` allowed boundaries / `Do Not Modify` list.
+- Verify acceptance criteria and test outputs independently, and actively look for edge cases omitted from the summary.
 
 ## Review Checklist
 

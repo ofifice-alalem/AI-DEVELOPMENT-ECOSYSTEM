@@ -25,6 +25,7 @@ Follow `AGENTS.md`:
 ## Rules
 
 - Do not invent missing business rules or silently pick between conflicting options—ask.
+- **Approval gate:** Never transition from analysis to implementation automatically. Execution begins only after the plan or `SPEC.md` is explicitly marked `APPROVED`.
 - Prefer the simplest design that satisfies the requirement; do not over-engineer future phases.
 - Keep analysis strictly grounded in actual project files and specs.
 

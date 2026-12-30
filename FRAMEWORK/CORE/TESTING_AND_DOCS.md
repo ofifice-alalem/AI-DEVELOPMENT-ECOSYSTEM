@@ -5,6 +5,7 @@ Universal standards for verifying real behavior and keeping documentation accura
 ## 1. Testing Philosophy
 
 - **Test behavior, not internals:** Verify *what* the system produces and changes, not *how* it is internally wired, so harmless refactors do not break tests.
+- **Traceable verification:** Every critical requirement and acceptance criterion must have an explicit verification method. Tests must verify the required behavior, not merely exercise the implementation.
 - **Prioritize risk and impact:** Focus first on core business rules, calculations, authorization, edge cases, and critical flows before trivial details.
 - **Deterministic and independent:** Every test must produce the same result every time, independent of execution order, leftover state, or flaky external services.
 - **Clear intent:** A reader should quickly see the scenario, inputs, and expected outcome of each test.

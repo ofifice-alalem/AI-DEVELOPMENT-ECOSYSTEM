@@ -1,6 +1,6 @@
 # PHASE_SPEC.md — Phase Specification Template
 
-Copy this template into `PROJECT/phases/<phase_name>/SPEC.md` before executing a phase. For large or high-risk phases, you may add a separate `REVIEW.md` alongside it.
+Copy this template into `PROJECT/phases/<phase_name>/SPEC.md` before executing a phase. For small and medium phases, use a single `SPEC.md`. Only split into sub-tasks or sub-specs when size or complexity clearly justifies it. For large or high-risk phases, you may add a separate `REVIEW.md` alongside it.
 
 ---
 
@@ -33,12 +33,15 @@ Number each requirement so acceptance criteria and tests can reference it direct
 - **Docs required:** `<e.g., BUSINESS_RULES.md, DATABASE.md, API_CONTRACT.md>`
 - **External / Design dependencies:** `<e.g., DESIGN_SYSTEM components or third-party credentials>`
 
-## 4. Expected Files / Affected Areas
+## 4. Expected Files & Change Boundaries
 
 List the known modules, boundaries, or areas expected to change (aligned with `PROJECT/ARCHITECTURE.md`):
 
-- `<area or path 1>` — `<purpose>`
-- `<area or path 2>` — `<purpose>`
+- **Allowed to modify:**
+  - `<area or path 1>` — `<purpose>`
+  - `<area or path 2>` — `<purpose>`
+- **Do Not Modify:**
+  - `<unrelated modules, completed phases, shared FRAMEWORK/ or DESIGN_SYSTEM/ assets>`
 
 ## 5. Data, Security, and Contract Impact
 

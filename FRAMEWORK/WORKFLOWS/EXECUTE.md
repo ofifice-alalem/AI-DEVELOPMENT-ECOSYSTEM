@@ -10,6 +10,8 @@ Deliver the exact scope of `SPEC.md` cleanly, with minimal risk, aligned with pr
 
 - `FRAMEWORK/AI_RULES.md`
 - `FRAMEWORK/CORE/ENGINEERING.md`
+- `FRAMEWORK/CORE/DATA_AND_SECURITY.md`
+- `FRAMEWORK/CORE/TESTING_AND_DOCS.md`
 - `PROJECT/phases/<phase>/SPEC.md`
 - `PROJECT/ARCHITECTURE.md` and `PROJECT/DATABASE.md`
 - `PROJECT/API_CONTRACT.md` (if decoupled)
@@ -17,10 +19,10 @@ Deliver the exact scope of `SPEC.md` cleanly, with minimal risk, aligned with pr
 
 ## Procedure
 
-1. **Validate readiness:** Confirm `SPEC.md` is unambiguous and all dependencies/prerequisites are complete. If a blocker or contradiction exists, **stop and report it** before editing code.
+1. **Validate readiness & approval gate:** Confirm `SPEC.md` status is `APPROVED`, unambiguous, boundaries (`Do Not Modify`) are clear, and all prerequisites are complete. If a blocker or contradiction exists, **stop and report it** before editing code.
 2. **Inspect target areas:** Read the exact files and modules that will be modified. Identify existing helpers, patterns, and components to reuse.
 3. **Implement incrementally:**
-   - Work through the `SPEC.md` tasks in logical dependency order (data/contracts → domain logic → interface/UI → tests).
+   - Implement in the dependency order defined by the approved `SPEC.md`. Backend, frontend, and tests may be developed together when appropriate, but shared UI foundations and contracts must be established before dependent features.
    - Keep each change minimal, cohesive, and aligned with `FRAMEWORK/CORE/ENGINEERING.md` and `FRAMEWORK/CORE/DATA_AND_SECURITY.md`.
    - Enforce validation, authorization, and error handling at the proper boundaries.
    - For UI work, reuse approved `DESIGN_SYSTEM/` tokens, components, layouts, and patterns.

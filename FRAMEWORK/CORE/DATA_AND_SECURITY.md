@@ -7,6 +7,7 @@ Universal, technology-agnostic principles for protecting data integrity, access 
 - **Single source of truth:** Avoid duplicating the same fact across multiple places without a clear need and guaranteed synchronization mechanism.
 - **Enforce constraints at the storage layer:** Do not rely solely on application code to protect integrity; use uniqueness, required fields, relational constraints, and allowed-value checks at the data layer.
 - **Atomicity:** Any operation that modifies multiple records and must succeed or fail as a whole must execute inside a single atomic transaction.
+- **Storage-agnostic guarantees:** Apply data integrity and transaction guarantees using the capabilities and constraints of the selected storage technology. Do not assume relational database features when the project uses a different storage model.
 - **Accurate types and units:** Use exact types for money, quantities, and timestamps/timezones. Never mix display formatting with internal storage representation.
 - **Safe schema evolution:** Keep data structure changes explicit, incremental, traceable, and reversible where possible. Avoid destructive changes to existing data without an explicit plan.
 - **Bounded reads:** Never load unbounded collections for lists, search, or reports. Enforce pagination or explicit limits by default.

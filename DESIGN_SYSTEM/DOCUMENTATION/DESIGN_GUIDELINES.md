@@ -19,7 +19,7 @@ Canonical visual identity derived from the company reference system (`Cloud-Subs
 |---|---|---|---|
 | **Primary UI & Copy** | `Tajawal` (`system-ui, -apple-system, sans-serif`) | `400`, `500`, `700`, `800` | Clean Arabic/Latin parity; default `html` font |
 | **Data & Numerals (`.font-numeral`)** | `Chakra Petch` (`Tajawal` fallback) | `300`, `400`, `500` | `letter-spacing: 0.04em`; `tnum`, `lnum` (tabular lining numerals) |
-| **Watermark Display (`.hero-numeral`)** | `Chakra Petch` (`Tajawal` fallback) | `500` | `line-height: 0.86`; `letter-spacing: 0.1em`; `--numeral-grad` text clip |
+| **Watermark Display (`.hero-numeral`)** | `Chakra Petch` (`Tajawal` fallback) | `500` | `line-height: 0.86`; `letter-spacing: 0.1em`; soft `--numeral-grad` text clip (subtle corner anchor, never overpowering) |
 
 - Financial metrics, counts, IDs, dates, and table numerals must use tabular lining numerals (`font-feature-settings: 'tnum' on, 'lnum' on`).
 - Never mix decorative weights into body copy; keep hierarchy crisp through size, color ink, and spacing.
@@ -30,11 +30,11 @@ Canonical visual identity derived from the company reference system (`Cloud-Subs
 
 | Token | Modern (Default) | Legacy (Optional) |
 |---|---|---|
-| `--radius` | `0px` | `1.25rem` (`20px`) |
-| `--radius-card` | `0px` | `1.75rem` (`28px`) |
-| `--radius-control` | `0px` | `1.125rem` (`18px`) |
+| `--radius` | `0px` | `0.75rem` (`12px`) |
+| `--radius-card` | `0px` | `1rem` (`16px`) |
+| `--radius-control` | `0px` | `0.625rem` (`10px`) |
 | `--radius-badge` | `0px` | `9999px` |
-| `--radius-window` | `0px` | `2rem` (`32px`) |
+| `--radius-window` | `0px` | `1.25rem` (`20px`) |
 
 ---
 

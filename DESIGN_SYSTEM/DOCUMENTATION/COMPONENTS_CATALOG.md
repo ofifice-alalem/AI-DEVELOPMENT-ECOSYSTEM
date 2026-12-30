@@ -11,7 +11,7 @@ Canonical catalog of approved components aligned with the MIRAGE reference syste
 | **Buttons** | `Button`, `IconButton` | Primary, secondary, outline, ghost, destructive; sharp `0px` corners in `modern` |
 | **Inputs** | `Input`, `Textarea`, `Label` | Clear focus ring (`--ring`), autofill matched to `--card` / `--foreground` |
 | **Selects & Toggles** | `Select`, `Checkbox`, `Switch`, `DropdownMenu` | Popover surface uses `glass-popover` |
-| **Cards** | `Card`, `StatCard`, `ContentCard`, `InfoCard`, `SummaryCard`, `ServiceStatusCard` | Flat transparent with `1px` hairline border (`theme-card`) |
+| **Cards** | `Card`, `StatCard`, `ConnectedKpiBar`, `OpenKpiStrip`, `MediaCard`, `ContentCard`, `InfoCard`, `SummaryCard`, `ServiceStatusCard` | Flat transparent with `1px` hairline border (`theme-card`); `MediaCard` covers title+body, image+title, and image+title+body layouts; `ConnectedKpiBar` uses a single bordered bar with vertical dividers; `OpenKpiStrip` is borderless directly on the canvas |
 | **Feedback & Status** | `Alert`, `Badge`, `StatusBadge`, `Toaster`, `Tooltip` | Prefer unboxed high-contrast status inks (`--status-*`) inside dense tables |
 | **Overlays** | `Dialog`, `Drawer`, `ConfirmationDialog` | Uses `glass-modal` surface; destructive confirmations require explicit action |
 

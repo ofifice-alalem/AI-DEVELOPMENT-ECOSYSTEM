@@ -31,6 +31,9 @@ Rules for consuming `DESIGN_SYSTEM/` consistently across projects so every syste
 | Use `glass-popover` / `glass-modal` for floating overlays | Render transparent unreadable dropdowns over the canvas |
 | Use unboxed `--status-*` ink in dense data tables | Wrap every table cell in a loud pill badge |
 | Design for bounded lists with `Pagination` and `EmptyState` | Render unbounded raw tables without empty/loading states |
+| Keep KPI cards quiet and luxurious: understated label + large tabular numeral | Clutter KPIs with decorative green/blue percentages or filler captions |
+| Balance Drawer/Filter footer actions in a clean equal 2-column grid | Cramp Reset/Apply buttons unevenly in one corner |
+| Use uniform `border-2` semantic borders on `Alert` and `Toast` (with blue for `update` and bottom timer bar on `Toast`) | Put a thick single-side accent stripe next to thinner borders |
 | Confirm destructive actions with `ConfirmationDialog` | Trigger permanent deletes on a single accidental click |
 
 ---

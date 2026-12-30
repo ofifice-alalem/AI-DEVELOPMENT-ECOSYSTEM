@@ -310,8 +310,11 @@
 | `effective_from` | `DATE` | NOT NULL | بدء المسؤولية |
 | `effective_to` | `DATE` | NULLABLE | نهاية المسؤولية (`NULL` = الحالي) |
 | `is_current` | `BOOLEAN` | DEFAULT `true` | مؤشر المسؤول الحالي |
+| `active_guardian_key` | `TINYINT` | STORED GENERATED (`IF(is_current = 1, 1, NULL)`) | يضمن مسؤولاً حالياً واحداً فقط لكل يتيم على مستوى قاعدة البيانات |
 | `notes` | `TEXT` | NULLABLE | سبب التغيير |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
+
+**القيود:** `UNIQUE (orphan_id, active_guardian_key)` (يسمح MySQL/MariaDB بتعدد `NULL` مما يمنع تسجيل مسؤولين نشطين اثنين حتى مع الطلبات المتزامنة).
 
 **العلاقات:**
 - `guardians (N)` → `orphans (1)` عبر `orphan_id`.
@@ -411,7 +414,10 @@
 | `orphan_share` | `DECIMAL(12,2)` | NOT NULL | حصة اليتيم المقيّدة |
 | `association_share` | `DECIMAL(12,2)` | NOT NULL | حصة الجمعية |
 | `is_active` | `BOOLEAN` | DEFAULT `true` | تصبح `false` عند عكس الإيصال |
+| `active_collection_key` | `TINYINT` | STORED GENERATED (`IF(is_active = 1, 1, NULL)`) | يمنع ازدواج تحصيل نفس الشهر النشط على مستوى قاعدة البيانات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
+
+**القيود:** `UNIQUE (orphan_id, billing_year, billing_month, active_collection_key)` (ضمان فعلي على مستوى قاعدة البيانات مع السماح بإعادة التحصيل بعد العكس).
 
 **العلاقات:**
 - `receipt_items (N)` → `receipts (1)`, `sponsorships (1)`, `orphans (1)`, `sponsorship_rates (1)`.
@@ -455,7 +461,7 @@
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `disbursement_id` | `BIGINT UNSIGNED` | FK → `disbursements.id`, RESTRICT | إيصال الصرف |
-| `receipt_item_id` | `BIGINT UNSIGNED` | FK → `receipt_items.id`, RESTRICT, NULLABLE | السطر المحصل المرتبط |
+| `receipt_item_id` | `BIGINT UNSIGNED` | FK → `receipt_items.id`, RESTRICT, NULLABLE | السطر المحصل المرتبط (يُوزَّع تلقائياً بنظام FIFO عند الصرف الجزئي/الإجمالي) |
 | `billing_year` | `SMALLINT UNSIGNED` | NULLABLE | السنة |
 | `billing_month` | `TINYINT UNSIGNED` | NULLABLE | الشهر (`1..12`) |
 | `amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ المسلّم |

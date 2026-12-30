@@ -63,6 +63,12 @@ Canonical source of truth for all business rules derived from the master functio
 - **BR-25:** Every sensitive action (profile creation/update, guardian change, sponsorship change, rate/allocation change, receipt/disbursement posting or reversal, expense posting, aid disbursement, role/permission change, report export) must write an immutable `audit_logs` entry.
 - **BR-26:** Enforce role-based access control (view, create, update, approve, reverse, print, export) on the server side for every route and resource.
 
+### Accrual, Guardians, Exceptions & Treasury Adjustments
+- **BR-27 (Accrual & Arrears Policy — pending final association confirmation):** Default rule: due accrues monthly from the sponsorship start month (full month default; proration configurable) and pauses/stops when the sponsorship is `paused` or `ended`. Unpaid months during an **active** sponsorship count as **arrears** (never cash). Un-sponsored gaps between two sponsorships are tracked separately as **uncovered gaps**, not sponsor arrears.
+- **BR-28 (Guardian Change With Existing Balance):** When an orphan's guardian changes while a restricted balance remains, the new verified active guardian receives disbursements only after identity verification and the `guardians` transition are logged in `audit_logs` (optional independent approval step configurable via `system_settings`).
+- **BR-29 (Payout Exception Policy):** Disbursing to anyone other than the current active guardian requires `management_auditor` or `system_admin` approval, a mandatory `exception_note`, optional supporting attachment, and prominent flagging in `audit_logs` and disbursement reports.
+- **BR-30 (Surplus Transfer & Adjustments):** `surplus_transfer` and `adjustment` entries in `treasury_transactions` are strictly restricted to `fund_bucket = 'association_general'`, require `management_auditor` or `system_admin` approval plus a mandatory reason, and write immutable `audit_logs`. **`orphan_restricted` funds may NEVER be transferred into association surplus or general expenses.**
+
 ---
 
 ## 3. State Transitions
@@ -85,3 +91,54 @@ Canonical source of truth for all business rules derived from the master functio
 - **Timezone & Dates:** Store timestamps in UTC; store financial months explicitly as `(billing_year, billing_month)` integers so reporting is timezone-safe.
 - **Printing & Paper Receipts:** Both collection and disbursement receipts must have print-ready layouts including signature/thumbprint space for guardians and unique receipt numbers.
 - **Search:** Support fast lookup by orphan name, `orphan_code`, deceased father name, mother/guardian name, phone number, family name, and area/address.
+
+---
+
+## 5. Financial Workflows & Reconciliation
+
+Worked examples illustrating exact end-to-end money flow and invariants:
+
+### Workflow A — Collecting 3 Months From a Sponsor
+1. Rate: `165.00`/month (`145.00` orphan net + `20.00` association share).
+2. Cashier posts 1 `receipt` covering 3 months = `495.00` (`435.00` orphan share, `60.00` association share) with 3 `receipt_items` rows.
+3. DB transaction atomically writes two `treasury_transactions` inflows:
+   - `fund_bucket = 'orphan_restricted'`, `direction = 'in'`, `amount = 435.00`
+   - `fund_bucket = 'association_general'`, `direction = 'in'`, `amount = 60.00`
+4. Orphan restricted balance increases by `435.00`. **Disbursed remains `0.00`.**
+
+### Workflow B — Disbursing Collected Entitlement to Guardian
+1. Orphan has `435.00` collected-not-yet-disbursed balance.
+2. Officer verifies active guardian (`is_current = true`) and posts `disbursement` for `290.00` (2 months linked in `disbursement_items`; FIFO auto-allocates when lump-sum).
+3. DB transaction atomically writes one `treasury_transactions` outflow:
+   - `fund_bucket = 'orphan_restricted'`, `direction = 'out'`, `amount = 290.00`
+4. Printable receipt issued for signature/thumbprint; optional scan uploaded to private `attachments`.
+5. Orphan restricted balance is now `145.00`. Past `receipts` remain untouched.
+
+### Workflow C — Aggregate Association Expenses & Surplus
+1. Monthly allocation for `aggregate_salaries` = `10,000.00`; total `association_general` inflow = `20,000.00`.
+2. Partial payment 1 = `3,000.00`; partial payment 2 = `7,000.00` (both tagged to the same `(billing_year, billing_month)`).
+3. Report shows `actual = 10,000.00`, `remaining_allocation = 0.00`, drill-down shows both vouchers (no individual employee names/salaries).
+4. With `7,000.00` rent paid, total actual expenses = `17,000.00`.
+5. Association surplus = `20,000.00 - 17,000.00 = 3,000.00`. The orphan's un-disbursed `145.00` is **strictly excluded**.
+
+### Workflow D — Reversing a Posted Receipt & Re-Collecting
+1. Posted receipt `#R-100` (`495.00` = `435.00` orphan + `60.00` association) had an incorrect month entered.
+2. Authorized approver runs `POST /receipts/{id}/reverse` with a mandatory `reversal_reason`.
+3. DB transaction atomically:
+   - Marks `#R-100` `status = 'reversed'` (never deletes it) and creates linked reversal reference.
+   - Flips its `receipt_items.is_active = false` (making generated `active_collection_key = NULL` so the month can be validly re-collected).
+   - Writes two compensating `out` entries in `treasury_transactions` (`435.00` from `orphan_restricted`, `60.00` from `association_general`).
+   - Writes an immutable `audit_logs` record.
+4. Cashier posts a new corrected receipt `#R-101` for the right month.
+
+### Workflow E — Monthly Budget Overrun
+1. Category `aggregate_salaries` has monthly allocation = `10,000.00`. Actual posted spend so far = `9,000.00`.
+2. Officer records a payment of `2,500.00` (bringing actual total to `11,500.00`, overrun = **`-1,500.00`**).
+3. System flags `is_overrun = true`, does **not** raise the `10,000.00` allocation automatically, requires `overrun_approved_by`, creates a `budget_overrun` alert, and displays the exact `-1,500.00` deficit in reports.
+
+### Workflow F — Single Receipt Covering Multiple Orphans
+1. Sponsor pays `285.00` in one receipt covering 1 month for two orphans:
+   - Orphan A (`0–6` bracket, `120.00`): `105.00` orphan share + `15.00` association share.
+   - Orphan B (`12–18` bracket, `165.00`): `145.00` orphan share + `20.00` association share.
+2. One `receipt` header stores `total_amount = 285.00`, `orphan_share_total = 250.00`, `association_share_total = 35.00`, with 2 `receipt_items` rows.
+3. Treasury receives `250.00` (`orphan_restricted`) + `35.00` (`association_general`). Orphan A and Orphan B balances stay completely independent.

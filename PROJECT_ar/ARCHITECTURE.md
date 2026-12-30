@@ -56,7 +56,7 @@ orphan-sponsorship/
 - **عدم قابلية الحذف المالي:** لا توجد مسارات حذف للعمليات المعتمدة؛ التصحيح عبر مسارات عكس `POST` صريحة.
 - **المبالغ والفترات:** `DECIMAL(12,2)` وأزواج صحيحة `(billing_year, billing_month)`.
 - **المرفقات الخاصة:** تخزين خارج المسار العام (`storage/app/private/`) وتنزيل عبر مسارات محمية بالصلاحية فقط.
-- **الهوية التصميمية:** استخدام مكونات MIRAGE الجاهزة (`AppLayout`, `Sidebar`, `Header`, `DataTable`, `Tabs`, `StatCard`, `ConnectedKpiBar`, `OpenKpiStrip`, `AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`, `DatePicker`, `Select`, `DropdownMenu`, `Avatar`, `Dialog`, `Drawer`, `Alert`, `ToastContainer`).
+- **الهوية التصميمية:** قبل استخدام أي مكون مشترك، يجب قراءة مواصفاته في `DESIGN_SYSTEM/DOCUMENTATION/COMPONENTS_CATALOG.md` و`USAGE_GUIDELINES.md` وواجهات المكون الفعلية في `DESIGN_SYSTEM/PACKAGES/REACT/components/`. استخدام مكونات MIRAGE الجاهزة (`AppLayout`, `Sidebar`, `Header`, `DataTable`, `Tabs`, `StatCard`, `ConnectedKpiBar`, `OpenKpiStrip`, `AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`, `DatePicker`, `Select`, `DropdownMenu`, `Avatar`, `Dialog`, `Drawer`, `Alert`, `ToastContainer`).
 - **الطباعة والتصدير:** صفحات طباعة نظيفة (`@media print`) وتصدير PDF/Excel من الخادم مع توثيقه في `audit_logs`.
 
 ---

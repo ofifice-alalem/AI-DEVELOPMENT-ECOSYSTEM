@@ -336,10 +336,12 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `effective_from` | `DATE` | NOT NULL | Start date of guardianship |
 | `effective_to` | `DATE` | NULLABLE | End date (`NULL` = current) |
 | `is_current` | `BOOLEAN` | DEFAULT `true` | Active guardian indicator |
+| `active_guardian_key` | `TINYINT` | STORED GENERATED (`IF(is_current = 1, 1, NULL)`) | Enforces at most one current guardian per orphan at DB level |
 | `notes` | `TEXT` | NULLABLE | Change reason |
 | `created_at` | `TIMESTAMP` | — | Created timestamp |
 | `updated_at` | `TIMESTAMP` | — | Updated timestamp |
 
+**Constraints:** `UNIQUE (orphan_id, active_guardian_key)` (MySQL/MariaDB allows multiple `NULL`s, guaranteeing exactly one `is_current = true` row per orphan even under concurrent requests).
 **Indexes:** `INDEX (orphan_id, is_current)`, `INDEX (full_name)`, `INDEX (phone)`
 
 **Relations:**
@@ -448,8 +450,10 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `orphan_share` | `DECIMAL(12,2)` | NOT NULL | Orphan-restricted portion |
 | `association_share` | `DECIMAL(12,2)` | NOT NULL | Association portion |
 | `is_active` | `BOOLEAN` | DEFAULT `true` | Flipped to `false` on receipt reversal |
+| `active_collection_key` | `TINYINT` | STORED GENERATED (`IF(is_active = 1, 1, NULL)`) | DB-level guard preventing double-collection of an active orphan-month |
 | `created_at` | `TIMESTAMP` | — | Created timestamp |
 
+**Constraints:** `UNIQUE (orphan_id, billing_year, billing_month, active_collection_key)` (guarantees DB-level uniqueness for active rows while permitting re-collection after reversal).
 **Indexes:** `INDEX (receipt_id)`, `INDEX (sponsorship_id)`, `INDEX (orphan_id, billing_year, billing_month, is_active)`
 
 **Relations:**
@@ -494,7 +498,7 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | Unique line ID |
 | `disbursement_id` | `BIGINT UNSIGNED` | FK → `disbursements.id`, RESTRICT | Parent disbursement |
-| `receipt_item_id` | `BIGINT UNSIGNED` | FK → `receipt_items.id`, RESTRICT, NULLABLE | Linked collected month line |
+| `receipt_item_id` | `BIGINT UNSIGNED` | FK → `receipt_items.id`, RESTRICT, NULLABLE | Linked collected month line (FIFO-allocated automatically when paying a lump sum from balance) |
 | `billing_year` | `SMALLINT UNSIGNED` | NULLABLE | Year covered |
 | `billing_month` | `TINYINT UNSIGNED` | NULLABLE | Month covered (`1..12`) |
 | `amount` | `DECIMAL(12,2)` | NOT NULL | Disbursed amount |

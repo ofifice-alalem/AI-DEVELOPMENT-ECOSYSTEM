@@ -14,3 +14,5 @@
 | Phase 05 | `phases/phase_05_expenses_treasury/` | بنود الجمعية، المخصصات الشهرية، المصروفات والمرتبات الإجمالية، التجاوزات، وعزل الخزنة والفائض | `expense_categories`, `expense_category_allocations`, `association_expenses` | `phase_03` | `DRAFT` |
 | Phase 06 | `phases/phase_06_in_kind_aid/` | أنواع وصرف المساعدات العينية للأسرة أو اليتيم (بدون مخازن) | `in_kind_aid_types`, `in_kind_aid_disbursements` | `phase_01` | `DRAFT` |
 | Phase 07 | `phases/phase_07_dashboards_reports/` | لوحة الإدارة، التقارير، الطباعة، وتصدير PDF/Excel بصلاحيات وتدقيق | — (طبقة قراءة وتقارير) | `phase_04`, `phase_05`, `phase_06` | `DRAFT` |
+
+> **ملاحظة اعتماديات:** يمكن تنفيذ المرحلتين `phase_04` (الصرف) و`phase_05` (المصروفات) بالتوازي بعد `phase_03` لأن كل واحدة تعمل على وعاء مالي معزول (`fund_bucket`)، وتُجمع تقارير المطابقة النهائية للخزنة في `phase_07`.

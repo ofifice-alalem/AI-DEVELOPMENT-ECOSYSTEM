@@ -25,6 +25,8 @@ Single overview of all v1 execution phases, dependencies, and status. **No phase
 | Phase 06 | `phases/phase_06_in_kind_aid/` | In-kind aid types & disbursement records linked to families/orphans (no inventory) | `in_kind_aid_types`, `in_kind_aid_disbursements` | `phase_01` | `DRAFT` |
 | Phase 07 | `phases/phase_07_dashboards_reports/` | Executive monthly dashboard, sponsor/orphan/collection/expense/aid reports, PDF/Excel exports | — (read/report layer) | `phase_04`, `phase_05`, `phase_06` | `DRAFT` |
 
+> **Dependency Note:** `phase_04` (disbursements) and `phase_05` (association expenses) may run in parallel after `phase_03`, because they operate on isolated `fund_bucket` streams. Consolidated treasury reconciliation reports are finalized in `phase_07` once both phases are `DONE`.
+
 ## Change Log
 
 - `2026-12-30` — Initial v1 roadmap created from `الوثيقة_المرجعية_الشاملة_منظومة_كفالة_الأيتام.md`.

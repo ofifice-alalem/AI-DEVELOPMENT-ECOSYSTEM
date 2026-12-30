@@ -44,7 +44,15 @@
 - **Routes:** `/sponsors`, `/age-brackets`, `/sponsorship-rates`, `/sponsorships`, `/sponsorships/{sponsorship}/pause`, `/sponsorships/{sponsorship}/end`, `/alerts`.
 - **UI Reuse:** `DataTable`, `Tabs`, `DatePicker`, `Select`, `Dialog`, `Drawer`, `Alert`, `StatusBadge`, `SponsorLineTimeline` / `SponsorStemTimeline` / `AnnualPaymentTimeline`.
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Age Brackets & Rates:** Implement models/CRUD/policies for pre-migrated `age_brackets`, `sponsorship_rates`, and `sponsorship_rate_items`. Enforce `orphan_share + association_share = total_amount`.
+- [ ] **S2 — Sponsors:** Create `sponsors` table, CRUD routes, and independent sponsor profile Inertia page.
+- [ ] **S3 — Sponsorship Lifecycle & Concurrency Guard:** Implement `sponsorships` creation/pause/end inside `DB::transaction()` with `lockForUpdate()` on `orphans` row and documented overlap override.
+- [ ] **S4 — Alerts Engine:** Create `alerts` table and idempotent daily Scheduler command (plus manual trigger) for age transitions and end-age rules.
+- [ ] **S5 — UI Timelines & Integration Verification:** Wire sponsor timeline views (`AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`), run concurrency/regression tests, and confirm clean diff.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1):** One sponsor can sponsor two or more orphans simultaneously with separate contract rows.
 - [ ] **AC2 (R2):** Rate update rejects mismatched `orphan_share + association_share != total_amount` (`422`) and preserves old rate versions.
@@ -52,21 +60,21 @@
 - [ ] **AC4 (R4):** Ending sponsorship A and creating sponsorship B keeps both rows visible in orphan history.
 - [ ] **AC5 (R5):** Alert generator flags an orphan within `alert_months_before` of crossing bracket boundary without duplicating open alerts.
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Rate split invariant, effective-dated non-retroactive rate change, overlap guard + override permission, stop & re-sponsor gap preservation, alert deduplication.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] All requirements and acceptance criteria verified with evidence.
 - [ ] Audit log entries created for rate changes, sponsorships, pauses/ends, and overrides.
 - [ ] Zero raw hardcoded colors or duplicated UI primitives.
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

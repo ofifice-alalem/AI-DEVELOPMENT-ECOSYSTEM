@@ -38,7 +38,7 @@
 
 ## 5. Data, Security, and Contract Impact
 
-- **Data / Schema:** `families`, `orphans`, `guardians` (note: enforce `UNIQUE (orphan_code)` and `UNIQUE (family_code)` at DB level).
+- **Data / Schema:** Uses pre-migrated `families`, `orphans`, and `guardians` tables (`DATABASE.md` 10–12, already migrated in `phase_00` including `FK` on `orphans.current_age_bracket_id`). Enforce `UNIQUE (orphan_code)`, `UNIQUE (family_code)`, and `UNIQUE (orphan_id, active_guardian_key)`.
 - **Security:** Permission-gated access (`families.*`, `orphans.*`, `guardians.*`); protect sensitive social/family notes from unauthorized roles.
 - **Routes:** `/families`, `/orphans`, `/orphans/{orphan}/terminate-benefit`, `/orphans/{orphan}/guardians`.
 - **UI Reuse:** `DataTable`, `Pagination`, `Tabs`, `Drawer` (filter), `Dialog`, `FormField`, `DatePicker`, `Select`, `StatusBadge`, `Avatar`.

@@ -41,29 +41,37 @@
 - **Routes:** `/dashboard`, `/reports/{reportKey}`, `/reports/{reportKey}/export`.
 - **UI Reuse:** `StatCard`, `ConnectedKpiBar`, `OpenKpiStrip`, `Tabs`, `DataTable`, `Pagination`, `Drawer` (filters), `DatePicker`, `Button`, `AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`.
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Report Query Layer:** Define authoritative read-only queries for dashboard summary and all 6 reports (preventing N+1 and unbounded reads).
+- [ ] **S2 — Accuracy Verification:** Write tests reconciling dashboard/report figures against raw active and reversed transactions.
+- [ ] **S3 — Dashboard & Reports UI:** Build executive dashboard (quiet KPIs) and reports hub with `Tabs`, `Drawer` filters, drill-downs, and `Pagination`.
+- [ ] **S4 — Print, PDF & Excel Exports:** Add print-ready views and permission-gated PDF/Excel export routes logging `report.exported` in `audit_logs`.
+- [ ] **S5 — Final Regression & Visual Check:** Run full test suite + verify Light/Dark and print layouts cleanly.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1):** Dashboard matches underlying `receipts`, `disbursements`, `association_expenses`, and `treasury_transactions` sums exactly (e.g., `70,000` due − `61,000` collected = `9,000` uncollected).
 - [ ] **AC2 (R2):** Clicking uncollected/restricted totals opens the corresponding filtered detail report.
 - [ ] **AC3 (R3):** Unauthorized export returns `403`; authorized export downloads valid PDF/Excel and records `audit_logs`.
 - [ ] **AC4 (R4):** Print layout is clean, RTL-aligned, with tabular numerals and no clipped UI chrome.
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Dashboard math accuracy against seeded data across reversed & active entries, arrears drill-down, export `403` guard, audit log written on export.
 - **Manual/Visual check:** Verify dashboard and print view in both Light and Dark modes.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] No N+1 query issues or unbounded report reads.
 - [ ] Orphan-restricted balances never merged into association surplus.
 - [ ] Quiet luxury KPI styling respected (no filler badges/captions).
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

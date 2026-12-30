@@ -24,7 +24,7 @@
 - **ممنوع تعديله:** نواة المصادقة، `FRAMEWORK/`, `DESIGN_SYSTEM/`.
 
 ## 5. الأثر التقني
-- **الجداول:** `families`, `orphans`, `guardians`.
+- **الجداول:** تستخدم الجداول المرحّلة مسبقاً في `phase_00` (`families`, `orphans`, `guardians` — مع قيد `FK` مكتمل على `orphans.current_age_bracket_id`).
 - **المسارات:** `/families`, `/orphans`, `/orphans/{orphan}/terminate-benefit`, `/orphans/{orphan}/guardians`.
 - **المكونات:** `DataTable`, `Pagination`, `Tabs`, `Drawer`, `Dialog`, `FormField`, `DatePicker`, `Select`, `StatusBadge`, `Avatar`.
 

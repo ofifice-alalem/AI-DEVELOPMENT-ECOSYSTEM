@@ -11,7 +11,7 @@
   - Laravel + Inertia.js + React setup with `HandleInertiaRequests` sharing user, permissions, and flash notifications.
   - Session authentication (`login`, `logout`) with CSRF protection and rate limiting.
   - React shell integrated with `DESIGN_SYSTEM/PACKAGES/REACT/` (`AppLayout`, `Sidebar`, `Header`, `Avatar`, `DropdownMenu`, light/dark theme).
-  - Core migrations & seeders: `roles`, `users`, `payment_methods`, `audit_logs`, `system_settings`.
+  - **All 25 database migrations (`DATABASE.md` 1–25) created and migrated upfront in strict topological order**, plus core seeders (`roles`, `users`, `payment_methods`, `system_settings`).
   - Centralized `AuditLogger` helper.
   - Admin Inertia pages for users, roles, payment methods, settings, and audit logs.
 - **Out of Scope:** Families, orphans, sponsors, financial receipts, disbursements, expenses, and reports.
@@ -39,12 +39,22 @@
 
 ## 5. Data, Security, and Contract Impact
 
-- **Data / Schema:** Create `roles`, `users`, `payment_methods`, `audit_logs`, `system_settings`.
+- **Data / Schema:** Migrate **all 25 tables (`DATABASE.md` 1–25)** upfront cleanly from scratch (including generated unique guards on `guardians` and `receipt_items`).
 - **Security:** Hash passwords securely; rate-limit login; deny-by-default middleware; never leak stack traces or secrets; exclude passwords/tokens from `audit_logs`.
 - **Routes:** Auth (`/login`, `/logout`), `/users`, `/roles`, `/settings`, `/audit-logs`.
 - **UI Reuse:** `AppLayout`, `Sidebar`, `Header`, `Avatar`, `DropdownMenu`, `DataTable`, `Pagination`, `FormField`, `Input`, `Select`, `Button`, `Dialog`, `Alert`, `ToastContainer`.
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Bootstrap:** Initialize Laravel + Inertia.js + React + TypeScript and verify dev server + build.
+- [ ] **S2 — Full Schema & Seeders:** Create and migrate **all 25 tables (`DATABASE.md` 1–25)** in topological order (verify `migrate:fresh`), plus seeders for `roles`, `users`, `payment_methods`, and `system_settings`.
+- [ ] **S3 — Auth & Session:** Implement rate-limited login/logout, CSRF protection, and `HandleInertiaRequests` shared props.
+- [ ] **S4 — RBAC & Audit:** Add permission Policies/middleware and centralized `AuditLogger` helper (no secrets logged).
+- [ ] **S5 — MIRAGE Shell:** Wire `AppLayout`, `Sidebar`, `Header`, `Avatar`, `DropdownMenu`, Light/Dark theme, and `ToastContainer`.
+- [ ] **S6 — Admin Pages:** Build users, roles, payment methods, settings, and audit-logs Inertia pages.
+- [ ] **S7 — Integration Verification:** Run full feature tests, frontend type-check/build, and confirm clean diff.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1):** Valid login creates session and shares user + permissions via Inertia props; invalid login returns validation error; repeated failures trigger `429`.
 - [ ] **AC2 (R2):** Non-admin user receives `403` on `/users`, `/roles`, `/settings`, and `/audit-logs`.
@@ -52,23 +62,23 @@
 - [ ] **AC4 (R4):** Validation errors and flash messages render cleanly via Inertia `useForm` and MIRAGE `ToastContainer`.
 - [ ] **AC5 (R5):** Frontend builds cleanly and renders in both Light and Dark modes using MIRAGE tokens.
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Login/logout/me, rate limiting, `403` unauthorized role checks, `audit_logs` written on admin updates.
 - **Frontend build check:** Type check + production build passes with zero errors.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] All requirements (`R1`–`R5`) and acceptance criteria (`AC1`–`AC5`) verified.
 - [ ] Zero secrets committed; `.env.example` clean.
 - [ ] No out-of-scope edits or changes to shared `FRAMEWORK/` / `DESIGN_SYSTEM/`.
 - [ ] Actual diff inspected and verification evidence logged below.
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

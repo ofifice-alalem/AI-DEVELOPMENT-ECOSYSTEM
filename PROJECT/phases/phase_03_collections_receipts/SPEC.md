@@ -44,7 +44,15 @@
 - **Routes:** `/receipts`, `/receipts/{receipt}`, `/receipts/{receipt}/reverse`, `/receipts/{receipt}/print`.
 - **UI Reuse:** `DataTable`, `Dialog`, `Drawer`, `ConfirmationDialog`, `DatePicker`, `Select`, `AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`, `ToastContainer` (`success`/`update`/`destructive`).
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Schema & DB Guard:** Create `receipts`, `receipt_items` (with generated `active_collection_key` UNIQUE guard), and `treasury_transactions`.
+- [ ] **S2 — Uncollected Months & Receipt Calculation:** Implement authoritative server-side calculation for uncollected months, retroactive flags, and orphan/association split.
+- [ ] **S3 — Atomic Posting Service:** Post multi-orphan/multi-month receipts and split `treasury_transactions` inflows inside one `DB::transaction()` + `audit_logs`.
+- [ ] **S4 — Reversal Flow:** Implement `POST /receipts/{receipt}/reverse` with mandatory reason, compensating `out` treasury entries, and `is_active = false` release of months.
+- [ ] **S5 — UI, Print View & Integration Verification:** Build receipts pages, printable receipt, live sponsor timeline binding, run duplicate/concurrency/regression tests.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1):** Multi-orphan, multi-month receipt stores accurate line items and sums matching header totals.
 - [ ] **AC2 (R2):** Duplicate active `(orphan_id, billing_year, billing_month)` is rejected with `409`.
@@ -52,22 +60,22 @@
 - [ ] **AC4 (R4):** Receipt posting splits `orphan_restricted` vs. `association_general` accurately in `treasury_transactions` inside one transaction.
 - [ ] **AC5 (R5):** Reversal requires reason, never deletes the original receipt, posts compensating `out` entries, and permits valid re-collection of those months.
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Multi-orphan receipt atomicity, duplicate month `409`, retroactive month flagging, treasury bucket split accuracy, reversal + compensating entries + re-collection, unauthorized reversal `403`.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] Decimal precision preserved end-to-end (no float rounding bugs).
 - [ ] All posting/reversal workflows run inside `DB::transaction()`.
 - [ ] Audit log entries created for posting and reversal.
 - [ ] Printable receipt includes sponsor, orphans, months, amounts, date, method, and receipt number.
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

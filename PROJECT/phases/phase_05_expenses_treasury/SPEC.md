@@ -45,7 +45,15 @@
 - **Routes:** `/expense-categories`, `/expense-allocations`, `/association-expenses`, `/association-expenses/{expense}/reverse`, `/treasury`.
 - **UI Reuse:** `ConnectedKpiBar`, `OpenKpiStrip`, `DataTable`, `Tabs`, `Drawer`, `Dialog`, `DatePicker`, `Select`, `Alert` (`warning` for overrun), `ToastContainer`.
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Categories & Allocations:** Create `expense_categories` (including `is_aggregate_salary`) and effective-dated `expense_category_allocations`.
+- [ ] **S2 — Expenses & Partial Payments:** Create `association_expenses` separating `(billing_year, billing_month)` from `payment_date`, supporting partial payments and drill-down.
+- [ ] **S3 — Overrun Approval & Reversal:** Enforce `is_overrun`, `overrun_approved_by`, alert generation, and atomic `POST /association-expenses/{expense}/reverse`.
+- [ ] **S4 — Treasury Summary & Bucket Isolation:** Implement authoritative treasury summary strictly isolating `orphan_restricted` from `association_general` surplus/deficit.
+- [ ] **S5 — UI & Integration Verification:** Build expenses, allocations, and treasury Inertia pages; run math, isolation, reversal, and prior-phase regression tests.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1/R6):** Aggregate salaries category records total monthly vouchers with no employee table or field.
 - [ ] **AC2 (R2):** Changing monthly allocation starting next month leaves previous months' comparisons unchanged.
@@ -53,21 +61,21 @@
 - [ ] **AC4 (R4):** Payment causing total spend to exceed allocation requires overrun approval and flags `is_overrun = true`.
 - [ ] **AC5 (R5):** Given `20000` association inflow, `17000` expenses, and `435` un-disbursed orphan funds, surplus is **`3000`** (NOT `3435`).
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Partial payment aggregation, period vs. payment date separation, effective-dated allocation history, overrun approval guard, treasury bucket isolation (`orphan_restricted` excluded from surplus), reversal atomicity.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] No HR/employee payroll fields accidentally added.
 - [ ] Treasury summary strictly separates `orphan_restricted` vs. `association_general`.
 - [ ] Audit logs recorded for allocation changes, expenses, overrun approvals, and reversals.
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

@@ -48,8 +48,10 @@ Confirm with evidence that the implementation satisfies `SPEC.md`, meets enginee
 - Approved tokens, components, layouts, and patterns from `DESIGN_SYSTEM/` were reused.
 - No unapproved duplicate components or inconsistent visual overrides were introduced.
 
-### 5. Testing & Verification
+### 5. Testing, Integration & Single Source of Truth
 - Tests verify behavior, key business rules, and failure/permission cases.
+- **Regression check:** Relevant tests for previously completed phases were run and still pass (no broken integrations).
+- Computed/financial values (balances, totals, surplus) come from one authoritative server-side source—not duplicated separately across controllers or UI.
 - All relevant checks/tests actually ran and passed (no skipped or muted failures).
 - Any unverified item is explicitly disclosed with a reason.
 

@@ -45,7 +45,16 @@
 - **Routes:** `/disbursements`, `/disbursements/{disbursement}/reverse`, `/disbursements/{disbursement}/print`, `/attachments`, `/attachments/{attachment}/download`.
 - **UI Reuse:** `ConnectedKpiBar`, `OpenKpiStrip`, `DataTable`, `Dialog`, `ConfirmationDialog`, `DatePicker`, `FormField`, `Alert`, `ToastContainer`.
 
-## 6. Acceptance Criteria
+## 6. Execution Slices *(check off sequentially as each passes verification)*
+
+- [ ] **S1 — Schema:** Create `disbursements`, `disbursement_items`, and `attachments` migrations/models.
+- [ ] **S2 — Authoritative Entitlements Service:** Compute Due, Collected, Disbursed, and Available Restricted Balance from one shared server-side source.
+- [ ] **S3 — Atomic Disbursement & Guardrails:** Post payouts with `lockForUpdate()`, balance check, active guardian check (or approved exception), FIFO `disbursement_items` allocation, `orphan_restricted` outflow, and `audit_logs`.
+- [ ] **S4 — Reversal Flow:** Implement `POST /disbursements/{disbursement}/reverse` restoring available restricted balance atomically.
+- [ ] **S5 — Private Attachments & Printable Receipt:** Add permission-checked private upload/download and signature/thumbprint print view.
+- [ ] **S6 — Integration Verification:** Run math, over-disbursement, concurrency, guardian, attachment auth, reversal, and prior-phase regression tests.
+
+## 7. Acceptance Criteria
 
 - [ ] **AC1 (R1):** Collecting 3 months at `145.00` orphan share shows Due=`435.00`, Collected=`435.00`, Disbursed=`0.00`, Restricted=`435.00`. After disbursing `290.00`, Restricted=`145.00`.
 - [ ] **AC2 (R2):** Requesting payout of `200.00` when Restricted=`145.00` returns `422` and leaves treasury untouched.
@@ -54,21 +63,21 @@
 - [ ] **AC5 (R5):** Direct unauthenticated access to scanned attachment returns `401`/`403`; authorized download succeeds.
 - [ ] **AC6 (R6):** Reversing a disbursement restores the orphan's available restricted balance accurately without deleting the original record.
 
-## 7. Required Tests & Verification
+## 8. Required Tests & Verification
 
 - **Feature tests:** Entitlement 3-metric math, over-disbursement guard, concurrent payout guard, inactive guardian guard, private attachment auth + MIME validation, reversal & balance restoration.
 
-## 8. Review Checklist
+## 9. Review Checklist
 
 - [ ] Row locking prevents race-condition double payouts.
 - [ ] Printable receipt includes association name, receipt number, orphan name/code, guardian & relation, period, amount (digits + optional words), date, officer, and signature/thumbprint box.
 - [ ] Audit log entries created for disbursement, reversal, and attachment upload/download.
 
-## 9. Completion Conditions
+## 10. Completion Conditions
 
 Phase may be marked `DONE` only when all criteria and checklist items are verified with zero open `Critical`/`Major` findings.
 
-## 10. Verification Log
+## 11. Verification Log
 
 - **Checks run:** `<pending>`
 - **Verdict:** `<pending>`

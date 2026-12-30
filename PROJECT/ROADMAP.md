@@ -16,7 +16,7 @@ Single overview of all v1 execution phases, dependencies, and status. **No phase
 
 | Phase | Folder | Objective | Tables Introduced | Depends On | Status |
 |---|---|---|---|---|---|
-| Phase 00 | `phases/phase_00_foundation/` | Laravel + Inertia.js + React bootstrap, MIRAGE UI shell, session auth, RBAC, audit logs, settings | `roles`, `users`, `payment_methods`, `audit_logs`, `system_settings` | — | `DRAFT` |
+| Phase 00 | `phases/phase_00_foundation/` | Laravel + Inertia.js + React bootstrap, **all 25 migrations (`DATABASE.md` 1–25)**, MIRAGE UI shell, session auth, RBAC, audit logs, settings | **All 25 tables migrated upfront** (+ core seeders) | — | `DRAFT` |
 | Phase 01 | `phases/phase_01_families_orphans/` | Families, independent orphans, historical guardians, rich search, benefit termination | `families`, `orphans`, `guardians` | `phase_00` | `DRAFT` |
 | Phase 02 | `phases/phase_02_sponsors_sponsorships/` | Sponsors, age brackets, effective-dated rates, sponsorships, overlap guards, age alerts | `age_brackets`, `sponsorship_rates`, `sponsorship_rate_items`, `sponsors`, `sponsorships`, `alerts` | `phase_01` | `DRAFT` |
 | Phase 03 | `phases/phase_03_collections_receipts/` | Multi-orphan/multi-month collection receipts, duplicate-month guard, printing, reversals | `receipts`, `receipt_items`, `treasury_transactions` (inflows) | `phase_02` | `DRAFT` |
@@ -25,7 +25,9 @@ Single overview of all v1 execution phases, dependencies, and status. **No phase
 | Phase 06 | `phases/phase_06_in_kind_aid/` | In-kind aid types & disbursement records linked to families/orphans (no inventory) | `in_kind_aid_types`, `in_kind_aid_disbursements` | `phase_01` | `DRAFT` |
 | Phase 07 | `phases/phase_07_dashboards_reports/` | Executive monthly dashboard, sponsor/orphan/collection/expense/aid reports, PDF/Excel exports | — (read/report layer) | `phase_04`, `phase_05`, `phase_06` | `DRAFT` |
 
-> **Dependency Note:** `phase_04` (disbursements) and `phase_05` (association expenses) may run in parallel after `phase_03`, because they operate on isolated `fund_bucket` streams. Consolidated treasury reconciliation reports are finalized in `phase_07` once both phases are `DONE`.
+> **Migration Strategy:** All **25 database tables** defined in `DATABASE.md` (`1`–`25`) are migrated upfront in strict topological FK order during **`phase_00` (`S2`)** before feature phases begin. Subsequent phases implement domain logic, UI, and tests against the already-migrated schema—no deferred/temporary foreign keys are needed.
+
+> **Dependency Note:** This Roadmap defines **dependency constraints, not a rigid sequential order**. Execute independent phases or work units in parallel only when their file ownership, schema changes, and contracts do not conflict (for example, `phase_04` and `phase_05` after `phase_03`, or `phase_06` after `phase_01`). Consolidated treasury reconciliation reports are finalized in `phase_07` once all upstream phases are `DONE`.
 
 ## Change Log
 

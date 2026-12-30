@@ -5,7 +5,7 @@
 
 ## 1. الهدف والنطاق
 - **الهدف:** بناء ملفات الكفلاء المستقلة، الفئات العمرية وقيم الكفالة المؤرخة بسريان (مع توزيع اليتيم/الجمعية)، إدارة الكفالات ومنع التداخل، وتنبيهات الانتقال العمري.
-- **داخل النطاق:** `age_brackets`, `sponsorship_rates`, `sponsors`, `sponsorships`, `alerts`، وعرض الخطوط الزمنية (`AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`).
+- **داخل النطاق:** `age_brackets`, `sponsorship_rates`, `sponsorship_rate_items`, `sponsors`, `sponsorships`, `alerts`، وعرض الخطوط الزمنية (`AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`).
 - **خارج النطاق:** القبض، الصرف، المصروفات، والخزنة.
 
 ## 2. المتطلبات
@@ -17,7 +17,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** `phase_01_families_orphans` (`DONE`).
-- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-01`–`BR-06`, `BR-09`–`BR-11`), `DATABASE.md` (4–5، 12–13، 21).
+- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-01`–`BR-06`, `BR-09`–`BR-11`), `DATABASE.md` (4–5، 7، 13–14، 22).
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `tests/Feature/`, `resources/js/` الخاصة بالكفلاء والفئات والكفالات والتنبيهات.

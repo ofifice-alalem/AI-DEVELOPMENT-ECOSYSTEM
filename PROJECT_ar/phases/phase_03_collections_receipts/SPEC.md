@@ -17,7 +17,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** `phase_02_sponsors_sponsorships` (`DONE`).
-- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-07`, `BR-12`–`BR-16`, `BR-18`), `DATABASE.md` (14–15، 19).
+- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-07`, `BR-12`–`BR-16`, `BR-18`), `DATABASE.md` (15–16، 20).
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `tests/Feature/`, `resources/js/` الخاصة بالإيصالات والقبض وربط الخط الزمني.

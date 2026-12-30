@@ -17,7 +17,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** `phase_00_foundation` (`DONE`).
-- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-01`–`BR-04`, `BR-08`), `DATABASE.md` (9–11), `ARCHITECTURE.md`.
+- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-01`–`BR-04`, `BR-08`), `DATABASE.md` (10–12), `ARCHITECTURE.md`.
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `tests/Feature/`, `resources/js/` الخاصة بالأسر والأيتام والمسؤولين.

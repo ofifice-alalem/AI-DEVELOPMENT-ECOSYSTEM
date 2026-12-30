@@ -1,17 +1,18 @@
-# DATABASE.md — مخطط قاعدة البيانات الكامل (مرتب طوبولوجياً) *(نسخة عربية مؤقتة)*
+# DATABASE.md — مخطط قاعدة البيانات الكامل (25 جدولاً بترتيب طوبولوجي صارم) *(نسخة عربية مؤقتة)*
 
 ## فلسفة التصميم
 
-مخطط علائقي (MySQL / MariaDB InnoDB) يدعم:
-- **ترتيب طوبولوجي صارم:** كل جدول مرجعي (`PK`) يُذكر **قبل** أي جدول يشير إليه بـ (`FK`).
-- **حفظ التاريخ ومنع الحذف الصامت:** لا حذف نهائي للسجلات المالية أو الكفالات أو المسؤولين؛ التصحيح عبر قيود عكس مرتبطة.
-- **فصل مالي صارم:** تمييز دقيق بين المستحق، المحصل، المسلّم، رصيد اليتيم المقيّد، ورصيد الجمعية المتاح.
-- **دقة عشرية:** جميع المبالغ `DECIMAL(12, 2)`، والفترات المالية `(billing_year, billing_month)`.
-- **بدون موارد بشرية:** المرتبات تُسجَّل كدفعات إجمالية تحت بندها فقط.
+مخطط علائقي (MySQL / MariaDB InnoDB) مصمم لمنظومة كفالة الأيتام وفق المبادئ التالية:
+- **ترتيب طوبولوجي صارم (`1`–`25`):** كل جدول مرجعي (`PK`) يُذكر **قبل** أي جدول يشير إليه بـ (`FK`) — صفر مراجع متقدمة.
+- **حفظ التاريخ ومنع الحذف الصامت:** لا يُحذف أي ملف أو مسؤول أو كفالة أو عملية مالية معتمدة؛ التصحيح يتم عبر عمليات عكس مرتبطة تحفظ الأصل.
+- **فصل مالي صارم:** تمييز دقيق بين **المستحق**، **المحصل**، **المسلّم**، **رصيد اليتيم المقيّد**، و**رصيد الجمعية المتاح**.
+- **توزيع معياري لحصة الجمعية:** جدول **`sponsorship_rate_items`** يربط كل نسخة سعرية بجدول البنود `expense_categories` مباشرة بدلاً من حقل JSON مبهم.
+- **دقة عشرية:** جميع المبالغ `DECIMAL(12, 2)`، والفترات المالية أرقام صحيحة `(billing_year, billing_month)`.
+- **بدون موارد بشرية:** المرتبات تُسجَّل كدفعات إجمالية شهرية تحت بندها فقط.
 
 ---
 
-## عدد الجداول: 24 جدولاً (صفر مراجع FK متقدمة)
+## فهرس الجداول: 25 جدولاً
 
 ```text
  1. roles
@@ -20,45 +21,55 @@
  4. age_brackets
  5. sponsorship_rates
  6. expense_categories
- 7. expense_category_allocations
- 8. in_kind_aid_types
- 9. families
-10. orphans
-11. guardians
-12. sponsors
-13. sponsorships
-14. receipts
-15. receipt_items
-16. disbursements
-17. disbursement_items
-18. association_expenses
-19. treasury_transactions
-20. in_kind_aid_disbursements
-21. alerts
-22. attachments
-23. audit_logs
-24. system_settings
+ 7. sponsorship_rate_items
+ 8. expense_category_allocations
+ 9. in_kind_aid_types
+10. families
+11. orphans
+12. guardians
+13. sponsors
+14. sponsorships
+15. receipts
+16. receipt_items
+17. disbursements
+18. disbursement_items
+19. association_expenses
+20. treasury_transactions
+21. in_kind_aid_disbursements
+22. alerts
+23. attachments
+24. audit_logs
+25. system_settings
 ```
 
 ---
 
 ## الجداول بالتفصيل
 
+---
+
 ### 1. `roles`
-**الوظيفة:** تعريف أدوار النظام ومجموعة صلاحيات كل دور.
+
+**الوظيفة:** يخزّن تعريف أدوار النظام وقائمة الصلاحيات المسموحة لكل دور، بحيث تتحقق Policies في Laravel من صلاحية كل مستخدم على جهة الخادم قبل تنفيذ أي إجراء.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف الدور |
-| `code` | `VARCHAR(60)` | UNIQUE, NOT NULL | الرمز البرمجي (`system_admin`, `cashier`...) |
+| `code` | `VARCHAR(60)` | UNIQUE, NOT NULL | الرمز الثابت (`system_admin`, `cashier`, `disbursement_officer`...) |
 | `name` | `VARCHAR(120)` | NOT NULL | الاسم المعروض |
-| `description` | `VARCHAR(255)` | NULLABLE | وصف الدور |
-| `permissions` | `JSON` | NOT NULL | قائمة الصلاحيات المسموحة |
-| `is_system` | `BOOLEAN` | DEFAULT `false` | دور نظام محمي |
+| `description` | `VARCHAR(255)` | NULLABLE | ملخص مهام الدور |
+| `permissions` | `JSON` | NOT NULL | الصلاحيات المسموحة (`view`, `create`, `update`, `approve`, `reverse`, `print`, `export`) |
+| `is_system` | `BOOLEAN` | DEFAULT `false` | يحمي الأدوار الأساسية من الحذف بالخطأ |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | تواريخ الإنشاء والتحديث |
 
+**العلاقات:**
+- `roles (1)` ← `users (N)` عبر `users.role_id` (`RESTRICT`).
+
+---
+
 ### 2. `users`
-**الوظيفة:** حسابات الموظفين والإدارة لتسجيل الدخول وتوثيق كل عملية.
+
+**الوظيفة:** حسابات دخول الموظفين والإدارة. كل عملية تشغيلية أو مالية أو تدقيقية ترتبط بالمستخدم الذي أنشأها أو اعتمدها أو عكسها.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -69,95 +80,166 @@
 | `email` | `VARCHAR(255)` | UNIQUE, NOT NULL | البريد الإلكتروني |
 | `password` | `VARCHAR(255)` | NOT NULL | كلمة المرور المجزّأة |
 | `phone` | `VARCHAR(30)` | NULLABLE | رقم الهاتف |
-| `is_active` | `BOOLEAN` | DEFAULT `true` | حالة الحساب |
+| `is_active` | `BOOLEAN` | DEFAULT `true` | حالة الحساب (نشط/موقوف) |
 | `last_login_at` | `TIMESTAMP` | NULLABLE | آخر دخول ناجح |
-| `remember_token` | `VARCHAR(100)` | NULLABLE | رمز التذكر |
-| `created_at` / `updated_at` | `TIMESTAMP` | — | تواريخ الإنشاء والتحديث |
-
-### 3. `payment_methods`
-**الوظيفة:** وسائل الدفع المعتمدة (نقدي، تحويل بنكي، شيك...).
-
-| الحقل | النوع | القيود | الوصف |
-|---|---|---|---|
-| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
-| `name` | `VARCHAR(80)` | UNIQUE, NOT NULL | اسم الوسيلة |
-| `is_active` | `BOOLEAN` | DEFAULT `true` | متاحة للعمليات الجديدة |
+| `remember_token` | `VARCHAR(100)` | NULLABLE | رمز تذكر الجلسة |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 4. `age_brackets`
-**الوظيفة:** الفئات العمرية القابلة للتعديل وقواعد انتهاء الكفالة والتنبيه.
+**العلاقات:**
+- `users (N)` → `roles (1)` عبر `role_id`.
+- `users (1)` ← `sponsorship_rates (N)`, `expense_category_allocations (N)`, `sponsorships (N)`, `receipts (N)`, `disbursements (N)`, `association_expenses (N)`, `treasury_transactions (N)`, `in_kind_aid_disbursements (N)`, `attachments (N)`, `audit_logs (N)`, `system_settings (N)`.
+
+---
+
+### 3. `payment_methods`
+
+**الوظيفة:** قائمة وسائل الدفع المعتمدة (نقدي، تحويل بنكي، شيك...)، وتسمح بإضافة وسائل جديدة أو تعطيل القديمة دون تعديل الكود.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
-| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
-| `name` | `VARCHAR(100)` | NOT NULL | اسم الفئة (مثل `0-6`, `6-12`, `12-18`) |
+| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف الوسيلة |
+| `name` | `VARCHAR(80)` | UNIQUE, NOT NULL | اسم وسيلة الدفع |
+| `is_active` | `BOOLEAN` | DEFAULT `true` | متاحة للاستخدام الجديد |
+| `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
+
+**العلاقات:**
+- `payment_methods (1)` ← `receipts (N)`, `disbursements (N)`, `association_expenses (N)`, `treasury_transactions (N)`.
+
+---
+
+### 4. `age_brackets`
+
+**الوظيفة:** يعرّف الفئات العمرية المعتمدة (مثل `0–6`، `6–12`، `12–18`). تتحكم هذه الفئات في قيمة الكفالة المطبقة، وموعد التنبيه المسبق قبل الانتقال، وقاعدة انتهاء الكفالة (مثل الأولاد عند سن 18 مقابل استمرار البنات حسب السياسة).
+
+| الحقل | النوع | القيود | الوصف |
+|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف الفئة |
+| `name` | `VARCHAR(100)` | NOT NULL | اسم الفئة |
 | `min_age_years` | `TINYINT UNSIGNED` | NOT NULL | الحد الأدنى للعمر |
-| `max_age_years` | `TINYINT UNSIGNED` | NULLABLE | الحد الأعلى (`NULL` = بدون حد) |
+| `max_age_years` | `TINYINT UNSIGNED` | NULLABLE | الحد الأعلى (`NULL` = مفتوح) |
 | `gender_scope` | `ENUM` | DEFAULT `'all'` | `'all'`, `'male'`, `'female'` |
 | `ends_sponsorship_at_max` | `BOOLEAN` | DEFAULT `false` | تنبيه انتهاء الكفالة عند بلوغ الحد الأعلى |
 | `alert_months_before` | `TINYINT UNSIGNED` | DEFAULT `3` | أشهر التنبيه المسبق |
 | `is_active` | `BOOLEAN` | DEFAULT `true` | الحالة |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
+**العلاقات:**
+- `age_brackets (1)` ← `sponsorship_rates (N)`, `orphans (N)`, `sponsorships (N)`.
+
+---
+
 ### 5. `sponsorship_rates`
-**الوظيفة:** سجل قيم الكفالة المؤرخة بسريان وتوزيعها بين حصة اليتيم وحصة الجمعية.
+
+**الوظيفة:** يحفظ **نسخ الأسعار المؤرخة** لكل فئة عمرية. **مهم:** حقلا `effective_from` و`effective_to` **ليسا خاصّين بكل يتيم**، بل يؤرّخان تغيّر سعر الفئة العمرية نفسها عبر الزمن، بحيث يرث كل الأيتام داخل الفئة السعر الساري تلقائياً دون المساس بحسابات الأشهر السابقة.
+
+**مثال عملي:**
+- فئة `6–12`، النسخة 1: **`145.00`** دينار (من `2026-01-01` إلى `2026-12-31`).
+- فئة `6–12`، النسخة 2: **`160.00`** دينار (من `2027-01-01` إلى `NULL` — السارية حالياً).
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف النسخة السعرية |
-| `age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT | الفئة العمرية |
-| `total_amount` | `DECIMAL(12,2)` | NOT NULL | قيمة الكفالة الشهرية الكاملة |
+| `age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT | الفئة العمرية التي ينطبق عليها السعر |
+| `total_amount` | `DECIMAL(12,2)` | NOT NULL | إجمالي الكفالة الشهرية |
 | `orphan_share` | `DECIMAL(12,2)` | NOT NULL | صافي حصة اليتيم المقيّدة |
-| `association_share` | `DECIMAL(12,2)` | NOT NULL | حصة بنود الجمعية |
-| `allocation_details` | `JSON` | NULLABLE | تفصيل اختياري للحصة (إيجار، مرتبات...) |
-| `effective_from` | `DATE` | NOT NULL | تاريخ بدء السريان |
-| `effective_to` | `DATE` | NULLABLE | تاريخ الانتهاء (`NULL` = سارية حالياً) |
-| `approved_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | المستخدم المعتمد |
-| `notes` | `TEXT` | NULLABLE | ملاحظات القرار |
+| `association_share` | `DECIMAL(12,2)` | NOT NULL | إجمالي حصة الجمعية (يساوي مجموع `sponsorship_rate_items.amount`) |
+| `effective_from` | `DATE` | NOT NULL | تاريخ بدء سريان هذه النسخة |
+| `effective_to` | `DATE` | NULLABLE | تاريخ انتهاء سريانها (`NULL` = سارية حالياً) |
+| `approved_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | المستخدم الذي اعتمد السعر |
+| `notes` | `TEXT` | NULLABLE | ملاحظات الاعتماد |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
 **ثابت إلزامي:** `total_amount = orphan_share + association_share`.
 
+**العلاقات:**
+- `sponsorship_rates (N)` → `age_brackets (1)` عبر `age_bracket_id`.
+- `sponsorship_rates (N)` → `users (1)` عبر `approved_by`.
+- `sponsorship_rates (1)` ← `sponsorship_rate_items (N)` (تفصيل البنود).
+- `sponsorship_rates (1)` ← `sponsorships (N)`, `receipt_items (N)`.
+
+---
+
 ### 6. `expense_categories`
-**الوظيفة:** بنود مصروفات الجمعية (إيجار، مرتبات إجمالية، كهرباء ومياه، صيانة...).
+
+**الوظيفة:** الدليل الرئيسي لبنود مصروفات الجمعية (إيجار، مرتبات إجمالية، كهرباء ومياه، صيانة، اتصالات...)، مع إمكانية الإضافة والتعديل والتعطيل دون المساس بالماضي.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
-| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
-| `code` | `VARCHAR(60)` | UNIQUE, NOT NULL | الرمز البرمجي |
+| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف البند |
+| `code` | `VARCHAR(60)` | UNIQUE, NOT NULL | الرمز البرمجي الثابت |
 | `name` | `VARCHAR(120)` | NOT NULL | اسم البند |
-| `description` | `VARCHAR(255)` | NULLABLE | الوصف |
-| `is_aggregate_salary` | `BOOLEAN` | DEFAULT `false` | يميّز بند المرتبات الإجمالية |
+| `description` | `VARCHAR(255)` | NULLABLE | وصف البند |
+| `is_aggregate_salary` | `BOOLEAN` | DEFAULT `false` | يميّز بند المرتبات الإجمالية (بدون ملفات موظفين فردية) |
 | `is_active` | `BOOLEAN` | DEFAULT `true` | الحالة |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 7. `expense_category_allocations`
-**الوظيفة:** المخصص الشهري المخطط لكل بند مع تاريخ سريان يحمي الحسابات السابقة.
+**العلاقات:**
+- `expense_categories (1)` ← `sponsorship_rate_items (N)`, `expense_category_allocations (N)`, `association_expenses (N)`, `alerts (N)`.
+
+---
+
+### 7. `sponsorship_rate_items`
+
+**الوظيفة:** جدول توزيع معياري يربط كل نسخة سعرية في `sponsorship_rates` بالبنود الفعلية في `expense_categories` ومبلغ كل بند. يحل محل حقل JSON السابق حتى تصبح التقارير والاستعلامات دقيقة وسهلة المراجعة.
+
+| الحقل | النوع | القيود | الوصف |
+|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | معرف السطر |
+| `sponsorship_rate_id` | `BIGINT UNSIGNED` | FK → `sponsorship_rates.id`, CASCADE | النسخة السعرية الأب |
+| `expense_category_id` | `BIGINT UNSIGNED` | FK → `expense_categories.id`, RESTRICT | البند المالي المستفيد |
+| `amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ الشهري المخصص لهذا البند من كل كفالة |
+| `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
+
+**القيود:** `UNIQUE (sponsorship_rate_id, expense_category_id)`
+**ثابت إلزامي:** مجموع `amount` لنفس النسخة السعرية = `sponsorship_rates.association_share`.
+
+**العلاقات:**
+- `sponsorship_rate_items (N)` → `sponsorship_rates (1)` عبر `sponsorship_rate_id` (`CASCADE`).
+- `sponsorship_rate_items (N)` → `expense_categories (1)` عبر `expense_category_id` (`RESTRICT`).
+
+---
+
+### 8. `expense_category_allocations`
+
+**الوظيفة:** يخزّن الميزانية الشهرية المخططة (`المخصص`) لكل بند مصروفات بتاريخ سريان مستقل. يضمن فصل المخطط عن المصروف الفعلي وحماية الأشهر السابقة من التغيير.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `expense_category_id` | `BIGINT UNSIGNED` | FK → `expense_categories.id`, RESTRICT | البند المالي |
-| `monthly_amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ المخصص شهرياً |
-| `effective_from` | `DATE` | NOT NULL | تاريخ بدء السريان |
-| `effective_to` | `DATE` | NULLABLE | تاريخ الانتهاء (`NULL` = سارٍ) |
+| `monthly_amount` | `DECIMAL(12,2)` | NOT NULL | المخصص الشهري المخطط |
+| `effective_from` | `DATE` | NOT NULL | بدء السريان |
+| `effective_to` | `DATE` | NULLABLE | نهاية السريان (`NULL` = سارٍ) |
 | `approved_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | المعتمد |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 8. `in_kind_aid_types`
-**الوظيفة:** أنواع المساعدات العينية (بطانيات، أرز، دقيق، ملابس...).
+**العلاقات:**
+- `expense_category_allocations (N)` → `expense_categories (1)` عبر `expense_category_id`.
+- `expense_category_allocations (N)` → `users (1)` عبر `approved_by`.
+
+---
+
+### 9. `in_kind_aid_types`
+
+**الوظيفة:** قائمة أنواع المساعدات العينية (بطانيات، أرز، دقيق، ملابس...) مع وحدة قياس كل نوع.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `name` | `VARCHAR(120)` | UNIQUE, NOT NULL | نوع المساعدة |
-| `unit` | `VARCHAR(40)` | NOT NULL | الوحدة (قطعة، كيس، صندوق...) |
+| `unit` | `VARCHAR(40)` | NOT NULL | وحدة القياس (قطعة، كيس، صندوق...) |
 | `is_active` | `BOOLEAN` | DEFAULT `true` | الحالة |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 9. `families`
-**الوظيفة:** ملف الأسرة المشترك الذي يجمع الأبناء الأيتام مع بقاء كل طفل مستقلاً.
+**العلاقات:**
+- `in_kind_aid_types (1)` ← `in_kind_aid_disbursements (N)`.
+
+---
+
+### 10. `families`
+
+**الوظيفة:** ملف الأسرة الذي يجمع البيانات المشتركة للإخوة (بيانات الأم، اسم الأب المتوفى، العنوان، الهواتف). يمكن حفظه غير مكتمل واستكماله لاحقاً مع بقاء كل طفل مستقلاً تماماً.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -172,18 +254,25 @@
 | `area` | `VARCHAR(120)` | NULLABLE | المنطقة |
 | `address` | `TEXT` | NULLABLE | العنوان التفصيلي |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'benefit_ended'` |
-| `benefit_ended_at` | `DATE` | NULLABLE | تاريخ إنهاء الاستفادة |
+| `benefit_ended_at` | `DATE` | NULLABLE | تاريخ انتهاء الاستفادة |
 | `benefit_end_reason` | `TEXT` | NULLABLE | سبب الإنهاء |
-| `notes` | `TEXT` | NULLABLE | ملاحظات اجتماعية/إدارية |
+| `notes` | `TEXT` | NULLABLE | ملاحظات محمية بالصلاحيات |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 10. `orphans`
-**الوظيفة:** ملف اليتيم المستقل بمعرّف دائم لا يتغير بتغير الكافل أو المسؤول.
+**العلاقات:**
+- `families (1)` ← `orphans (N)` عبر `orphans.family_id`.
+- `families (1)` ← `in_kind_aid_disbursements (N)`.
+
+---
+
+### 11. `orphans`
+
+**الوظيفة:** قلب المنظومة لجانب المستفيدين. يحمل كل طفل `orphan_code` ثابتاً لا يتغير بتبدل الكافل أو المسؤول أو حالة الكفالة، ويحفظ حالة الاستفادة والفئة العمرية الحالية.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف الداخلي |
-| `orphan_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | المعرف الدائم لليتيم |
+| `orphan_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | المعرف الدائم الثابت |
 | `family_id` | `BIGINT UNSIGNED` | FK → `families.id`, RESTRICT | الأسرة |
 | `current_age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT, NULLABLE | الفئة العمرية الحالية (cached) |
 | `full_name` | `VARCHAR(255)` | NOT NULL | الاسم الكامل |
@@ -191,15 +280,23 @@
 | `birth_date` | `DATE` | NOT NULL | تاريخ الميلاد |
 | `benefit_status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'terminated'` |
 | `benefit_start_date` | `DATE` | NOT NULL | بدء الاستفادة |
-| `benefit_end_date` | `DATE` | NULLABLE | تاريخ انتهاء الاستفادة |
+| `benefit_end_date` | `DATE` | NULLABLE | نهاية الاستفادة |
 | `benefit_end_reason` | `TEXT` | NULLABLE | سبب الإنهاء |
 | `sponsorship_status` | `ENUM` | DEFAULT `'unsponsored'` | `'sponsored'`, `'unsponsored'`, `'paused'`, `'ended'` |
-| `exception_notes` | `TEXT` | NULLABLE | ملاحظة استثناء موثقة |
+| `exception_notes` | `TEXT` | NULLABLE | استثناء موثق |
 | `notes` | `TEXT` | NULLABLE | ملاحظات عامة |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 11. `guardians`
-**الوظيفة:** سجل المسؤولين الحاليين والسابقين عن اليتيم دون حذف أي مسؤول سابق.
+**العلاقات:**
+- `orphans (N)` → `families (1)` عبر `family_id`.
+- `orphans (N)` → `age_brackets (1)` عبر `current_age_bracket_id`.
+- `orphans (1)` ← `guardians (N)`, `sponsorships (N)`, `receipt_items (N)`, `disbursements (N)`, `in_kind_aid_disbursements (N)`, `alerts (N)`.
+
+---
+
+### 12. `guardians`
+
+**الوظيفة:** يحتفظ بسلسلة المسؤولين الحاليين والسابقين عن اليتيم (الأم، العم، الجدة...). عند تغير المسؤول لا يُحذف السابق، بل يُغلق تاريخه ليظهر دوماً في سجل المراجعة وتبقى إيصالات الصرف المستقبلية باسم المسؤول الحالي.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -207,31 +304,44 @@
 | `orphan_id` | `BIGINT UNSIGNED` | FK → `orphans.id`, RESTRICT | اليتيم |
 | `full_name` | `VARCHAR(255)` | NOT NULL | اسم المسؤول |
 | `relationship` | `VARCHAR(80)` | NOT NULL | صلة القرابة |
-| `national_id` | `VARCHAR(60)` | NULLABLE | رقم الهوية (اختياري) |
+| `national_id` | `VARCHAR(60)` | NULLABLE | رقم الهوية للتحقق |
 | `phone` | `VARCHAR(30)` | NULLABLE | الهاتف |
 | `address` | `TEXT` | NULLABLE | العنوان |
 | `effective_from` | `DATE` | NOT NULL | بدء المسؤولية |
 | `effective_to` | `DATE` | NULLABLE | نهاية المسؤولية (`NULL` = الحالي) |
-| `is_current` | `BOOLEAN` | DEFAULT `true` | مؤشر المسؤول النشط الحالي |
-| `notes` | `TEXT` | NULLABLE | ملاحظات التغيير |
+| `is_current` | `BOOLEAN` | DEFAULT `true` | مؤشر المسؤول الحالي |
+| `notes` | `TEXT` | NULLABLE | سبب التغيير |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 12. `sponsors`
-**الوظيفة:** ملف الكافل المستقل القادر على كفالة يتيم واحد أو عدة أيتام.
+**العلاقات:**
+- `guardians (N)` → `orphans (1)` عبر `orphan_id`.
+- `guardians (1)` ← `disbursements (N)` عبر `disbursements.guardian_id`.
+
+---
+
+### 13. `sponsors`
+
+**الوظيفة:** ملف الكافل المستقل (فرد أو جهة/مؤسسة) بمعرّف ثابت لا يتغير. يمكنه كفالة يتيم واحد أو أكثر في نفس الوقت أو عبر فترات تاريخية مختلفة.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `sponsor_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | المعرف الدائم للكافل |
-| `full_name` | `VARCHAR(255)` | NOT NULL | اسم الكافل أو الجهة |
+| `full_name` | `VARCHAR(255)` | NOT NULL | الاسم أو الجهة |
 | `sponsor_type` | `ENUM` | DEFAULT `'individual'` | `'individual'`, `'organization'` |
-| `phone` / `email` / `address` | `VARCHAR`/`TEXT` | NULLABLE | بيانات التواصل |
+| `phone` / `email` / `address` | `VARCHAR`/`TEXT` | NULLABLE | التواصل |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'inactive'` |
-| `notes` | `TEXT` | NULLABLE | ملاحظات إدارية |
+| `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 13. `sponsorships`
-**الوظيفة:** عقد كفالة تاريخي مستقل يربط يتيماً بكافل ويحفظ الفجوات الزمنية.
+**العلاقات:**
+- `sponsors (1)` ← `sponsorships (N)`, `receipts (N)`.
+
+---
+
+### 14. `sponsorships`
+
+**الوظيفة:** يمثّل عقد الكفالة المستقل الذي يربط يتيماً بكافل خلال فترة زمنية محددة. إنهاء الكفالة أو توقفها لا يحذف أي طرف وتبقى الفترات الفاصلة (بلا كفالة) ظاهرة في التاريخ.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -240,44 +350,59 @@
 | `sponsor_id` | `BIGINT UNSIGNED` | FK → `sponsors.id`, RESTRICT | الكافل |
 | `age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT | الفئة عند الإنشاء |
 | `sponsorship_rate_id` | `BIGINT UNSIGNED` | FK → `sponsorship_rates.id`, RESTRICT | القيمة السارية عند الإنشاء |
-| `start_date` | `DATE` | NOT NULL | تاريخ البداية |
-| `end_date` | `DATE` | NULLABLE | تاريخ النهاية (`NULL` = نشطة) |
+| `start_date` | `DATE` | NOT NULL | بداية الكفالة |
+| `end_date` | `DATE` | NULLABLE | نهاية الكفالة (`NULL` = نشطة) |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'ended'` |
-| `end_reason` | `TEXT` | NULLABLE | سبب الإيقاف أو الإنهاء |
+| `end_reason` | `TEXT` | NULLABLE | سبب الإيقاف/الإنهاء |
 | `overlap_override_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT, NULLABLE | معتمد التداخل الاستثنائي |
 | `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | المسجِّل |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 14. `receipts`
-**الوظيفة:** رأس إيصال القبض الفعلي من الكافل (يدعم عدة أيتام/أشهر ولا يُحذف بعد اعتماده).
+**العلاقات:**
+- `sponsorships (N)` → `orphans (1)`, `sponsors (1)`, `age_brackets (1)`, `sponsorship_rates (1)`, `users (1)`.
+- `sponsorships (1)` ← `receipt_items (N)`, `alerts (N)`.
+
+---
+
+### 15. `receipts`
+
+**الوظيفة:** رأس إيصال القبض الرسمي عند **استلام المال فعلياً** من الكافل. يدعم تغطية عدة أيتام/أشهر في إيصال واحد، ولا يُحذف بعد اعتماده؛ يُصحَّح عبر قيد عكسي مرتبط.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `receipt_number` | `VARCHAR(50)` | UNIQUE, NOT NULL | رقم الإيصال المطبوع |
-| `sponsor_id` | `BIGINT UNSIGNED` | FK → `sponsors.id`, RESTRICT | الكافل الدافع |
+| `sponsor_id` | `BIGINT UNSIGNED` | FK → `sponsors.id`, RESTRICT | الكافل |
 | `payment_method_id` | `BIGINT UNSIGNED` | FK → `payment_methods.id`, RESTRICT | وسيلة الدفع |
 | `payment_date` | `DATE` | NOT NULL | تاريخ القبض الفعلي |
-| `total_amount` | `DECIMAL(12,2)` | NOT NULL | إجمالي المبلغ المقبوض |
+| `total_amount` | `DECIMAL(12,2)` | NOT NULL | الإجمالي المقبوض |
 | `orphan_share_total` | `DECIMAL(12,2)` | NOT NULL | إجمالي حصة الأيتام |
 | `association_share_total` | `DECIMAL(12,2)` | NOT NULL | إجمالي حصة الجمعية |
 | `status` | `ENUM` | DEFAULT `'posted'` | `'posted'`, `'reversed'` |
-| `reversed_receipt_id` | `BIGINT UNSIGNED` | FK → `receipts.id`, RESTRICT, NULLABLE | مرجع الإيصال الأصلي عند العكس |
+| `reversed_receipt_id` | `BIGINT UNSIGNED` | FK → `receipts.id`, RESTRICT, NULLABLE | مرجع الأصل عند العكس |
 | `reversal_reason` | `TEXT` | NULLABLE | سبب العكس الإلزامي |
 | `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | موظف القبض |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 15. `receipt_items`
-**الوظيفة:** توزيع كل إيصال قبض على كل يتيم وشهر لمنع ازدواج التحصيل.
+**العلاقات:**
+- `receipts (N)` → `sponsors (1)`, `payment_methods (1)`, `users (1)`.
+- `receipts (1)` ← `receipt_items (N)`.
+- `receipts (1)` ↔ `receipts (0..1)` علاقة ذاتية عبر `reversed_receipt_id`.
+
+---
+
+### 16. `receipt_items`
+
+**الوظيفة:** تفصيل توزيع إيصال القبض لكل يتيم ولكل شهر على حدة. هو خط الدفاع الأساسي لمنع تحصيل نفس الشهر مرتين عن نفس اليتيم.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `receipt_id` | `BIGINT UNSIGNED` | FK → `receipts.id`, RESTRICT | الإيصال الأب |
-| `sponsorship_id` | `BIGINT UNSIGNED` | FK → `sponsorships.id`, RESTRICT | الكفالة المرتبطة |
-| `orphan_id` | `BIGINT UNSIGNED` | FK → `orphans.id`, RESTRICT | اليتيم المستفيد |
+| `sponsorship_id` | `BIGINT UNSIGNED` | FK → `sponsorships.id`, RESTRICT | الكفالة |
+| `orphan_id` | `BIGINT UNSIGNED` | FK → `orphans.id`, RESTRICT | اليتيم |
 | `sponsorship_rate_id` | `BIGINT UNSIGNED` | FK → `sponsorship_rates.id`, RESTRICT | النسخة السعرية المطبقة |
 | `billing_year` | `SMALLINT UNSIGNED` | NOT NULL | السنة المغطاة |
 | `billing_month` | `TINYINT UNSIGNED` | NOT NULL | الشهر المغطى (`1..12`) |
@@ -285,11 +410,18 @@
 | `total_amount` | `DECIMAL(12,2)` | NOT NULL | مبلغ السطر الكلي |
 | `orphan_share` | `DECIMAL(12,2)` | NOT NULL | حصة اليتيم المقيّدة |
 | `association_share` | `DECIMAL(12,2)` | NOT NULL | حصة الجمعية |
-| `is_active` | `BOOLEAN` | DEFAULT `true` | يصبح `false` عند عكس الإيصال |
+| `is_active` | `BOOLEAN` | DEFAULT `true` | تصبح `false` عند عكس الإيصال |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 16. `disbursements`
-**الوظيفة:** رأس إيصال صرف مستحقات اليتيم للمسؤول الحالي المعتمد (غير قابل للحذف).
+**العلاقات:**
+- `receipt_items (N)` → `receipts (1)`, `sponsorships (1)`, `orphans (1)`, `sponsorship_rates (1)`.
+- `receipt_items (1)` ← `disbursement_items (N)`.
+
+---
+
+### 17. `disbursements`
+
+**الوظيفة:** رأس إيصال الصرف الرسمي عند **تسليم مستحقات اليتيم فعلياً** للمسؤول الحالي المعتمد، مع جاهزية الطباعة للتوقيع/البصمة وعدم قابلية الحذف بعد الاعتماد.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -301,15 +433,23 @@
 | `disbursement_date` | `DATE` | NOT NULL | تاريخ التسليم الفعلي |
 | `total_amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ المسلّم |
 | `status` | `ENUM` | DEFAULT `'posted'` | `'posted'`, `'reversed'` |
-| `reversed_disbursement_id` | `BIGINT UNSIGNED` | FK → `disbursements.id`, RESTRICT, NULLABLE | مرجع الصرف الأصلي عند العكس |
+| `reversed_disbursement_id` | `BIGINT UNSIGNED` | FK → `disbursements.id`, RESTRICT, NULLABLE | مرجع الأصل عند العكس |
 | `reversal_reason` | `TEXT` | NULLABLE | سبب العكس |
-| `exception_note` | `TEXT` | NULLABLE | ملاحظة عند الاستلام بغير المسؤول الحالي |
+| `exception_note` | `TEXT` | NULLABLE | ملاحظة الاستثناء إن لم يكن المسؤول الحالي |
 | `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | موظف الصرف |
-| `notes` | `TEXT` | NULLABLE | ملاحظات الإيصال |
+| `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 17. `disbursement_items`
-**الوظيفة:** تفصيل الأشهر/الأسطر المغطاة بكل إيصال صرف.
+**العلاقات:**
+- `disbursements (N)` → `orphans (1)`, `guardians (1)`, `payment_methods (1)`, `users (1)`.
+- `disbursements (1)` ← `disbursement_items (N)`.
+- `disbursements (1)` ↔ `disbursements (0..1)` علاقة ذاتية عبر `reversed_disbursement_id`.
+
+---
+
+### 18. `disbursement_items`
+
+**الوظيفة:** يربط كل عملية صرف بأسطر التحصيل والأشهر التي تم تسليمها لضمان تتبع كامل لما سُلّم وما بقي مستحقاً لليتيم.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -318,17 +458,24 @@
 | `receipt_item_id` | `BIGINT UNSIGNED` | FK → `receipt_items.id`, RESTRICT, NULLABLE | السطر المحصل المرتبط |
 | `billing_year` | `SMALLINT UNSIGNED` | NULLABLE | السنة |
 | `billing_month` | `TINYINT UNSIGNED` | NULLABLE | الشهر (`1..12`) |
-| `amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ المسلّم للسطر |
-| `is_active` | `BOOLEAN` | DEFAULT `true` | يصبح `false` عند العكس |
+| `amount` | `DECIMAL(12,2)` | NOT NULL | المبلغ المسلّم |
+| `is_active` | `BOOLEAN` | DEFAULT `true` | تصبح `false` عند العكس |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 18. `association_expenses`
-**الوظيفة:** دفعات مصروفات الجمعية حسب البند والشهر المالي (يدعم الدفعات الجزئية والمرتبات الإجمالية).
+**العلاقات:**
+- `disbursement_items (N)` → `disbursements (1)` عبر `disbursement_id`.
+- `disbursement_items (N)` → `receipt_items (1)` عبر `receipt_item_id`.
+
+---
+
+### 19. `association_expenses`
+
+**الوظيفة:** يسجّل دفعات المصروفات الفعلية للجمعية حسب البند والشهر المالي. يدعم الدفعات الجزئية المتعددة لنفس البند، ويغطي المرتبات كمبلغ إجمالي فقط بدون ملفات موظفين فردية.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
-| `voucher_number` | `VARCHAR(50)` | UNIQUE, NOT NULL | رقم سند الصرف |
+| `voucher_number` | `VARCHAR(50)` | UNIQUE, NOT NULL | رقم السند |
 | `expense_category_id` | `BIGINT UNSIGNED` | FK → `expense_categories.id`, RESTRICT | البند |
 | `payment_method_id` | `BIGINT UNSIGNED` | FK → `payment_methods.id`, RESTRICT | وسيلة الدفع |
 | `billing_year` / `billing_month` | `SMALLINT`/`TINYINT` | NOT NULL | الفترة المالية التي يخصها المصروف |
@@ -343,8 +490,15 @@
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 19. `treasury_transactions`
-**الوظيفة:** دفتر الخزنة الإضافي (Append-only) الذي يفصل أموال الأيتام المقيّدة عن أموال الجمعية المتاحة.
+**العلاقات:**
+- `association_expenses (N)` → `expense_categories (1)`, `payment_methods (1)`, `users (1)`.
+- `association_expenses (1)` ↔ `association_expenses (0..1)` علاقة ذاتية عبر `reversed_expense_id`.
+
+---
+
+### 20. `treasury_transactions`
+
+**الوظيفة:** دفتر الخزنة المالي (Append-only) يسجّل **الحركات النقدية الفعلية فقط**. عمود `fund_bucket` يفصل بصرامة بين أموال الأيتام المقيّدة وأموال الجمعية المتاحة للصرف العام.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -352,33 +506,46 @@
 | `direction` | `ENUM` | NOT NULL | `'in'`, `'out'` |
 | `fund_bucket` | `ENUM` | NOT NULL | `'orphan_restricted'`, `'association_general'` |
 | `transaction_type` | `ENUM` | NOT NULL | `'receipt'`, `'receipt_reversal'`, `'disbursement'`, `'disbursement_reversal'`, `'expense'`, `'expense_reversal'`, `'surplus_transfer'`, `'adjustment'` |
-| `reference_type` | `VARCHAR(60)` | NOT NULL | اسم الكيان المصدر |
+| `reference_type` | `VARCHAR(60)` | NOT NULL | الكيان المصدر |
 | `reference_id` | `BIGINT UNSIGNED` | NOT NULL | معرف السجل المصدر |
 | `payment_method_id` | `BIGINT UNSIGNED` | FK → `payment_methods.id`, RESTRICT | وسيلة الدفع |
 | `amount` | `DECIMAL(12,2)` | NOT NULL | قيمة الحركة الموجبة |
-| `transaction_date` | `DATE` | NOT NULL | تاريخ الحركة الفعلي |
-| `billing_year` / `billing_month` | `SMALLINT`/`TINYINT` | NULLABLE | الفترة المالية المرتبطة |
+| `transaction_date` | `DATE` | NOT NULL | تاريخ الحركة |
+| `billing_year` / `billing_month` | `SMALLINT`/`TINYINT` | NULLABLE | الفترة المالية |
 | `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | المستخدم المنفذ |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 20. `in_kind_aid_disbursements`
-**الوظيفة:** توثيق صرف المساعدات العينية للأسرة أو اليتيم (بدون إدارة مخازن في v1).
+**العلاقات:**
+- `treasury_transactions (N)` → `payment_methods (1)`, `users (1)`.
+- مرجع متعدد الأشكال (Polymorphic) إلى `receipts` أو `disbursements` أو `association_expenses` عبر `(reference_type, reference_id)`.
+
+---
+
+### 21. `in_kind_aid_disbursements`
+
+**الوظيفة:** يوثّق عمليات صرف المساعدات العينية للأسرة أو اليتيم دون إدارة مخزون أو توريد في الإصدار الأول.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `aid_type_id` | `BIGINT UNSIGNED` | FK → `in_kind_aid_types.id`, RESTRICT | نوع المساعدة |
-| `family_id` | `BIGINT UNSIGNED` | FK → `families.id`, RESTRICT | الأسرة المستفيدة |
+| `family_id` | `BIGINT UNSIGNED` | FK → `families.id`, RESTRICT | الأسرة |
 | `orphan_id` | `BIGINT UNSIGNED` | FK → `orphans.id`, RESTRICT, NULLABLE | يتيم محدد (اختياري) |
 | `quantity` | `DECIMAL(10,2)` | NOT NULL | الكمية المصروفة |
 | `disbursement_date` | `DATE` | NOT NULL | تاريخ الصرف |
-| `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | الموظف المنفذ |
+| `created_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | الموظف |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` | `TIMESTAMP` | — | تاريخ الإنشاء |
 
-### 21. `alerts`
-**الوظيفة:** تنبيهات الانتقال العمري، انتهاء الكفالة، التأخر في السداد، وتجاوز المخصص الشهري.
+**العلاقات:**
+- `in_kind_aid_disbursements (N)` → `in_kind_aid_types (1)`, `families (1)`, `orphans (0..1)`, `users (1)`.
+
+---
+
+### 22. `alerts`
+
+**الوظيفة:** يحفظ تنبيهات المنظومة القابلة للمتابعة: الاقتراب من انتقال عمري، انتهاء الكفالة، تأخر سداد الكافل، أو تجاوز المخصص الشهري.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -393,14 +560,20 @@
 | `status` | `ENUM` | DEFAULT `'open'` | `'open'`, `'acknowledged'`, `'resolved'` |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
 
-### 22. `attachments`
-**الوظيفة:** مراجع المرفقات الخاصة (الإيصالات الورقية الموقعة/المبصومة، الهويات، الموافقات).
+**العلاقات:**
+- `alerts (N)` → `orphans (0..1)`, `sponsorships (0..1)`, `expense_categories (0..1)`.
+
+---
+
+### 23. `attachments`
+
+**الوظيفة:** يحفظ بيانات الملفات المرفقة الخاصة (الإيصالات الورقية الموقعة/المبصومة، صور الهويات، الموافقات) المخزنة خارج المسار العام.
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
-| `attachable_type` | `VARCHAR(80)` | NOT NULL | الكيان المرتبط |
-| `attachable_id` | `BIGINT UNSIGNED` | NOT NULL | معرف السجل المرتبط |
+| `attachable_type` | `VARCHAR(80)` | NOT NULL | نوع السجل المالك |
+| `attachable_id` | `BIGINT UNSIGNED` | NOT NULL | معرف السجل المالك |
 | `original_name` | `VARCHAR(255)` | NOT NULL | اسم الملف المنظف |
 | `storage_path` | `VARCHAR(500)` | NOT NULL | مسار التخزين الخاص |
 | `mime_type` | `VARCHAR(100)` | NOT NULL | النوع الفعلي للملف |
@@ -408,8 +581,15 @@
 | `uploaded_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT | رافع الملف |
 | `created_at` | `TIMESTAMP` | — | تاريخ الرفع |
 
-### 23. `audit_logs`
-**الوظيفة:** سجل تدقيق غير قابل للتعديل لجميع العمليات الإدارية والمالية الحساسة.
+**العلاقات:**
+- `attachments (N)` → `users (1)` عبر `uploaded_by`.
+- مرجع متعدد الأشكال (Polymorphic) عبر `(attachable_type, attachable_id)`.
+
+---
+
+### 24. `audit_logs`
+
+**الوظيفة:** سجل رقابي غير قابل للتعديل يوثّق من فعل ماذا ومتى ولماذا عبر جميع العمليات الحساسة وتصديرات التقارير (دون حفظ أي كلمات مرور أو أسرار).
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -418,13 +598,19 @@
 | `action` | `VARCHAR(80)` | NOT NULL | رمز العملية |
 | `entity_type` | `VARCHAR(80)` | NOT NULL | الكيان المتأثر |
 | `entity_id` | `BIGINT UNSIGNED` | NULLABLE | معرف السجل |
-| `old_values` / `new_values` | `JSON` | NULLABLE | القيمة السابقة والجديدة (بدون أسرار) |
+| `old_values` / `new_values` | `JSON` | NULLABLE | الحالة قبل وبعد |
 | `reason` | `TEXT` | NULLABLE | سبب التعديل/العكس |
 | `ip_address` | `VARCHAR(45)` | NULLABLE | عنوان IP |
 | `created_at` | `TIMESTAMP` | — | وقت الحدث |
 
-### 24. `system_settings`
-**الوظيفة:** إعدادات وسياسات الجمعية العامة خارج الكود.
+**العلاقات:**
+- `audit_logs (N)` → `users (0..1)` عبر `user_id`.
+
+---
+
+### 25. `system_settings`
+
+**الوظيفة:** تخزين سياسات وإعدادات الجمعية العامة خارج الكود (مهلة التنبيهات، بادئة أرقام الإيصالات، العملة، وبيانات الجمعية للترويسات المطبوعة).
 
 | الحقل | النوع | القيود | الوصف |
 |---|---|---|---|
@@ -434,3 +620,6 @@
 | `description` | `VARCHAR(255)` | NULLABLE | الوصف |
 | `updated_by` | `BIGINT UNSIGNED` | FK → `users.id`, RESTRICT, NULLABLE | آخر معدِّل |
 | `updated_at` | `TIMESTAMP` | — | آخر تحديث |
+
+**العلاقات:**
+- `system_settings (N)` → `users (0..1)` عبر `updated_by`.

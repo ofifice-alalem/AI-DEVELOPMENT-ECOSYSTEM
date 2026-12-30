@@ -27,12 +27,12 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** None.
-- **Docs required:** `PROJECT.md`, `ARCHITECTURE.md`, `DATABASE.md` (tables 1–3, 23–24), `DESIGN_SYSTEM/DOCUMENTATION/`.
+- **Docs required:** `PROJECT.md`, `ARCHITECTURE.md`, `DATABASE.md` (tables 1–3, 24–25), `DESIGN_SYSTEM/DOCUMENTATION/`.
 
 ## 4. Expected Files & Change Boundaries
 
 - **Allowed to modify:**
-  - `app/`, `database/`, `routes/web.php` — session auth, RBAC, seeders, migrations (1–3, 23–24), `HandleInertiaRequests`, `AuditLogger`.
+  - `app/`, `database/`, `routes/web.php` — session auth, RBAC, seeders, migrations (1–3, 24–25), `HandleInertiaRequests`, `AuditLogger`.
   - `resources/js/`, `resources/css/` — app shell, auth pages, admin Inertia pages, MIRAGE CSS import.
 - **Do Not Modify:**
   - Shared `FRAMEWORK/` or `DESIGN_SYSTEM/` assets.

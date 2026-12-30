@@ -27,7 +27,7 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** `phase_00_foundation` (`DONE`).
-- **Docs required:** `BUSINESS_RULES.md` (`BR-01`–`BR-04`, `BR-08`), `DATABASE.md` (tables 9–11), `ARCHITECTURE.md`.
+- **Docs required:** `BUSINESS_RULES.md` (`BR-01`–`BR-04`, `BR-08`), `DATABASE.md` (tables 10–12), `ARCHITECTURE.md`.
 
 ## 4. Expected Files & Change Boundaries
 

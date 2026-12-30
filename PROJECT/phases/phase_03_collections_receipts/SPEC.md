@@ -28,7 +28,7 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** `phase_02_sponsors_sponsorships` (`DONE`).
-- **Docs required:** `BUSINESS_RULES.md` (`BR-07`, `BR-12`–`BR-16`, `BR-18`), `DATABASE.md` (tables 14–15, 19), `ARCHITECTURE.md`.
+- **Docs required:** `BUSINESS_RULES.md` (`BR-07`, `BR-12`–`BR-16`, `BR-18`), `DATABASE.md` (tables 15–16, 20), `ARCHITECTURE.md`.
 
 ## 4. Expected Files & Change Boundaries
 

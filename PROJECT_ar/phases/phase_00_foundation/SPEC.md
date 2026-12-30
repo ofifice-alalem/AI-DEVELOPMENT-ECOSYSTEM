@@ -17,7 +17,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** لا يوجد.
-- **ملفات مرجعية:** `PROJECT.md`, `ARCHITECTURE.md`, `DATABASE.md` (1–3، 23–24)، `DESIGN_SYSTEM/DOCUMENTATION/`.
+- **ملفات مرجعية:** `PROJECT.md`, `ARCHITECTURE.md`, `DATABASE.md` (1–3، 24–25)، `DESIGN_SYSTEM/DOCUMENTATION/`.
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `resources/js/`, `resources/css/`.

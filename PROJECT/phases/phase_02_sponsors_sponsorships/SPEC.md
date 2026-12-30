@@ -8,7 +8,7 @@
 
 - **Goal:** Build independent sponsor profiles, configurable effective-dated age brackets & sponsorship rates (with orphan vs. association split), full sponsorship lifecycle tracking with overlap guards, and advance age-transition alerts.
 - **In Scope:**
-  - Migrations & models: `age_brackets`, `sponsorship_rates`, `sponsors`, `sponsorships`, `alerts`.
+  - Migrations & models: `age_brackets`, `sponsorship_rates`, `sponsorship_rate_items`, `sponsors`, `sponsorships`, `alerts`.
   - Effective-dated rate history ensuring `total_amount = orphan_share + association_share` (`BR-09`).
   - Sponsorship creation with overlap detection (`409` unless explicitly overridden with permission) (`BR-05`).
   - Pause/end sponsorship preserving history and exposing gaps (`BR-06`).
@@ -28,7 +28,7 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** `phase_01_families_orphans` (`DONE`).
-- **Docs required:** `BUSINESS_RULES.md` (`BR-01`–`BR-06`, `BR-09`–`BR-11`), `DATABASE.md` (tables 4–5, 12–13, 21), `ARCHITECTURE.md`.
+- **Docs required:** `BUSINESS_RULES.md` (`BR-01`–`BR-06`, `BR-09`–`BR-11`), `DATABASE.md` (tables 4–5, 7, 13–14, 22), `ARCHITECTURE.md`.
 
 ## 4. Expected Files & Change Boundaries
 

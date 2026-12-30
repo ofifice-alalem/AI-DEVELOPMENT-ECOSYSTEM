@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | Phase 00 | `phases/phase_00_foundation/` | تأسيس Laravel + Inertia.js + React، واجهة MIRAGE، مصادقة الجلسات، الصلاحيات، سجل التدقيق، الإعدادات | `roles`, `users`, `payment_methods`, `audit_logs`, `system_settings` | — | `DRAFT` |
 | Phase 01 | `phases/phase_01_families_orphans/` | الأسر، الأيتام المستقلين، المسؤولين التاريخيين، البحث، وإنهاء الاستفادة | `families`, `orphans`, `guardians` | `phase_00` | `DRAFT` |
-| Phase 02 | `phases/phase_02_sponsors_sponsorships/` | الكفلاء، الفئات العمرية، القيم السارية، الكفالات، منع التداخل، وتنبيهات الأعمار | `age_brackets`, `sponsorship_rates`, `sponsors`, `sponsorships`, `alerts` | `phase_01` | `DRAFT` |
+| Phase 02 | `phases/phase_02_sponsors_sponsorships/` | الكفلاء، الفئات العمرية، القيم السارية، الكفالات، منع التداخل، وتنبيهات الأعمار | `age_brackets`, `sponsorship_rates`, `sponsorship_rate_items`, `sponsors`, `sponsorships`, `alerts` | `phase_01` | `DRAFT` |
 | Phase 03 | `phases/phase_03_collections_receipts/` | إيصالات القبض متعددة الأيتام/الأشهر، منع ازدواج الشهر، الطباعة، والعكس | `receipts`, `receipt_items`, `treasury_transactions` (مقبوضات) | `phase_02` | `DRAFT` |
 | Phase 04 | `phases/phase_04_entitlements_disbursements/` | فصل الأرقام المالية الثلاثة، الصرف للمسؤول المعتمد، إيصال التوقيع/البصمة، المرفقات الخاصة، والعكس | `disbursements`, `disbursement_items`, `attachments` | `phase_03` | `DRAFT` |
 | Phase 05 | `phases/phase_05_expenses_treasury/` | بنود الجمعية، المخصصات الشهرية، المصروفات والمرتبات الإجمالية، التجاوزات، وعزل الخزنة والفائض | `expense_categories`, `expense_category_allocations`, `association_expenses` | `phase_03` | `DRAFT` |

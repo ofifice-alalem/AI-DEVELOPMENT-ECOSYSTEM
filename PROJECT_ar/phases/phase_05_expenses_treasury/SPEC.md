@@ -18,7 +18,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** `phase_03_collections_receipts` (`DONE`).
-- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-14`, `BR-18`–`BR-23`), `DATABASE.md` (6–7، 18–19).
+- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-14`, `BR-18`–`BR-23`), `DATABASE.md` (6، 8، 19–20).
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `tests/Feature/`, `resources/js/` الخاصة بالمصروفات والمخصصات والخزنة.

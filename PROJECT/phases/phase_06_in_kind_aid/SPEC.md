@@ -22,7 +22,7 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** `phase_01_families_orphans` (`DONE`).
-- **Docs required:** `BUSINESS_RULES.md` (`BR-24`, `BR-25`), `DATABASE.md` (tables 8, 20), `ARCHITECTURE.md`.
+- **Docs required:** `BUSINESS_RULES.md` (`BR-24`, `BR-25`), `DATABASE.md` (tables 9, 21), `ARCHITECTURE.md`.
 
 ## 4. Expected Files & Change Boundaries
 

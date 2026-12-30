@@ -16,7 +16,7 @@
 
 ## 3. الاعتماديات
 - **مراحل سابقة:** `phase_01_families_orphans` (`DONE`).
-- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-24`, `BR-25`), `DATABASE.md` (8، 20).
+- **ملفات مرجعية:** `BUSINESS_RULES.md` (`BR-24`, `BR-25`), `DATABASE.md` (9، 21).
 
 ## 4. حدود التغيير
 - **مسموح تعديله:** `app/`, `database/`, `routes/web.php`, `tests/Feature/`, `resources/js/` الخاصة بالمساعدات العينية.

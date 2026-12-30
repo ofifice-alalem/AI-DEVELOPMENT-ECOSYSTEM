@@ -29,7 +29,7 @@
 ## 3. Dependencies & Prerequisites
 
 - **Prior phases required:** `phase_03_collections_receipts` (`DONE`).
-- **Docs required:** `BUSINESS_RULES.md` (`BR-04`, `BR-12`, `BR-14`, `BR-17`, `BR-18`), `DATABASE.md` (tables 16–17, 19, 22), `ARCHITECTURE.md`.
+- **Docs required:** `BUSINESS_RULES.md` (`BR-04`, `BR-12`, `BR-14`, `BR-17`, `BR-18`), `DATABASE.md` (tables 17–18, 20, 23), `ARCHITECTURE.md`.
 
 ## 4. Expected Files & Change Boundaries
 

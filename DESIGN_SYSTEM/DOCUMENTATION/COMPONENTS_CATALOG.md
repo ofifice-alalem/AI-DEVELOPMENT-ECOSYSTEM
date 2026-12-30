@@ -26,6 +26,9 @@ Canonical catalog of approved components aligned with the MIRAGE reference syste
 | `StatusBadge` | Record lifecycle/state indicator | Semantic color mapping (active, warning, info, error) |
 | `EmptyState` | No-data / zero-result state | Clear message + optional primary action |
 | `LoadingState` | Async loading feedback | Subtle skeleton/spinner matching flat architectural style |
+| `AnnualPaymentTimeline` | Compact 12-month horizontal payment row | Sponsor/header + orphan/subtitle over a full-width `01`–`12` row with payment mark and amount |
+| `SponsorLineTimeline` | Multi-row horizontal line with month circles | One sponsor header over multiple rows (name + age) with a straight line and 12 opaque circular monthly nodes |
+| `SponsorStemTimeline` | Month-name circles with vertical stems to amounts | Small circle per month name, vertical connector line down to paid amount, dashed circles for upcoming months |
 
 ---
 

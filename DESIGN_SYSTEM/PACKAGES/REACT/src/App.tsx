@@ -15,10 +15,12 @@ import {
   Bell,
   Search,
   Sparkles,
+  History,
 } from 'lucide-react';
 import { ACCENT_PRESETS, applyAccentPreset, type AccentPreset } from './lib/utils';
 import {
   Alert,
+  AnnualPaymentTimeline,
   AppLayout,
   Badge,
   Button,
@@ -47,6 +49,8 @@ import {
   Select,
   ServiceStatusCard,
   Sidebar,
+  SponsorLineTimeline,
+  SponsorStemTimeline,
   StatCard,
   StatusBadge,
   SummaryCard,
@@ -55,7 +59,9 @@ import {
   ToastContainer,
   Tooltip,
   type Column,
+  type MonthlyTimelineItem,
   type NavItem,
+  type OrphanTimelineRow,
   type StatusTone,
   type ToastItem,
 } from '../components';
@@ -86,7 +92,72 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'controls', label: 'الأزرار والتحكم', icon: <MousePointerClick className="h-4 w-4" /> },
   { id: 'forms', label: 'النماذج والمدخلات', icon: <FileInput className="h-4 w-4" /> },
   { id: 'tables', label: 'الجداول والبيانات', icon: <Table2 className="h-4 w-4" /> },
+  { id: 'timeline', label: 'السجل الزمني', icon: <History className="h-4 w-4" /> },
   { id: 'overlays', label: 'التنبيهات والنوافذ', icon: <Layers className="h-4 w-4" /> },
+];
+
+const ANNUAL_TIMELINE_SAMPLE_1: MonthlyTimelineItem[] = [
+  { month: 1, amount: '100', status: 'paid' },
+  { month: 2, amount: '100', status: 'paid' },
+  { month: 3, amount: '0', status: 'missed' },
+  { month: 4, amount: '100', status: 'paid' },
+  { month: 5, amount: '50', remaining: '50', status: 'partial' },
+  { month: 6, amount: '100', status: 'paid' },
+  { month: 7, amount: '100', status: 'paid' },
+  { month: 8, amount: '0', status: 'missed' },
+  { month: 9, amount: '100', status: 'paid' },
+  { month: 10, amount: '100', status: 'paid' },
+  { month: 11, amount: '100', status: 'paid' },
+  { month: 12, amount: '—', status: 'upcoming' },
+];
+
+const ANNUAL_TIMELINE_SAMPLE_2: MonthlyTimelineItem[] = [
+  { month: 1, amount: '150', status: 'paid' },
+  { month: 2, amount: '150', status: 'paid' },
+  { month: 3, amount: '150', status: 'paid' },
+  { month: 4, amount: '150', status: 'paid' },
+  { month: 5, amount: '150', status: 'paid' },
+  { month: 6, amount: '150', status: 'paid' },
+  { month: 7, amount: '150', status: 'paid' },
+  { month: 8, amount: '150', status: 'paid' },
+  { month: 9, amount: '150', status: 'paid' },
+  { month: 10, amount: '150', status: 'paid' },
+  { month: 11, amount: '150', status: 'paid' },
+  { month: 12, amount: '150', status: 'paid' },
+];
+
+const SPONSOR_ORPHANS_SAMPLE: OrphanTimelineRow[] = [
+  {
+    id: 'o1',
+    orphanName: 'عمر خالد السالم',
+    age: '9 سنوات',
+    months: ANNUAL_TIMELINE_SAMPLE_1,
+  },
+  {
+    id: 'o2',
+    orphanName: 'لين خالد السالم',
+    age: '6 سنوات',
+    months: ANNUAL_TIMELINE_SAMPLE_2,
+  },
+  {
+    id: 'o3',
+    orphanName: 'يوسف أحمد علي',
+    age: '11 سنة',
+    months: [
+      { month: 1, amount: '100', status: 'paid' },
+      { month: 2, amount: '100', status: 'paid' },
+      { month: 3, amount: '100', status: 'paid' },
+      { month: 4, amount: '50', remaining: '50', status: 'partial' },
+      { month: 5, amount: '0', status: 'missed' },
+      { month: 6, amount: '100', status: 'paid' },
+      { month: 7, amount: '100', status: 'paid' },
+      { month: 8, amount: '100', status: 'paid' },
+      { month: 9, amount: '0', status: 'missed' },
+      { month: 10, amount: '100', status: 'paid' },
+      { month: 11, amount: '100', status: 'paid' },
+      { month: 12, amount: '—', status: 'upcoming' },
+    ],
+  },
 ];
 
 export default function App() {
@@ -728,6 +799,75 @@ export default function App() {
                   />
                 ))}
               </div>
+            </section>
+          </div>
+        )}
+
+        {activeSection === 'timeline' && (
+          <div className="space-y-8">
+            <PageHeader
+              breadcrumb="DATA DISPLAY / TIMELINE"
+              title="السجل الزمني"
+              subtitle="عرض جدولة الدفعات الشهرية (مدفوع، مفقود، جزئي، قادم) وسجل الأحداث التفصيلي."
+            />
+
+            <section className="space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-sm font-bold text-foreground">
+                  الخط الزمني السنوي للمدفوعات (<span className="font-numeral" dir="ltr">AnnualPaymentTimeline</span>)
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  عنوان واسم الكافل في الأعلى، يليه اسم اليتيم، وتحته شريط كامل بالأشهر من 01 إلى 12 مع علامة الدفع والمبلغ لكل شهر.
+                </p>
+              </div>
+              <div className="space-y-4">
+                <AnnualPaymentTimeline
+                  title="الكافل: عبد الله محمد الأحمد"
+                  subtitle="اليتيم: عمر خالد السالم"
+                  year="2026"
+                  summary="$850 / $1,200"
+                  months={ANNUAL_TIMELINE_SAMPLE_1}
+                />
+                <AnnualPaymentTimeline
+                  title="الكافل: مؤسسة الخير للإغاثة"
+                  subtitle="اليتيم: سارة يوسف المنصور"
+                  year="2026"
+                  summary="$1,800 / $1,800"
+                  months={ANNUAL_TIMELINE_SAMPLE_2}
+                />
+              </div>
+            </section>
+
+            <section className="space-y-4 pt-6 border-t border-border/60">
+              <div className="space-y-1">
+                <h2 className="text-sm font-bold text-foreground">
+                  التصميم الثاني — خط مستقيم بدوائر شهرية لعدة أيتام (<span className="font-numeral" dir="ltr">SponsorLineTimeline</span>)
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  اسم الكافل مرة واحدة في الأعلى، ولكل يتيم سطر يذكر اسمه وعمره بجانب خط أفقي مستقيم عليه 12 دائرة تمثل أشهر السنة.
+                </p>
+              </div>
+              <SponsorLineTimeline
+                sponsorName="الكافل: عبد الله محمد الأحمد"
+                year="2026"
+                rows={SPONSOR_ORPHANS_SAMPLE}
+              />
+            </section>
+
+            <section className="space-y-4 pt-6 border-t border-border/60">
+              <div className="space-y-1">
+                <h2 className="text-sm font-bold text-foreground">
+                  التصميم الثالث — دائرة باسم الشهر وخط عمودي للسعر (<span className="font-numeral" dir="ltr">SponsorStemTimeline</span>)
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  اسم الشهر داخل دائرة صغيرة، يتفرع أسفلها خط عمودي ينتهي بالمبلغ المدفوع، مع دوائر متقطعة للأشهر التي لم يحن دورها بعد.
+                </p>
+              </div>
+              <SponsorStemTimeline
+                sponsorName="الكافل: عبد الله محمد الأحمد"
+                year="2026"
+                rows={SPONSOR_ORPHANS_SAMPLE}
+              />
             </section>
           </div>
         )}

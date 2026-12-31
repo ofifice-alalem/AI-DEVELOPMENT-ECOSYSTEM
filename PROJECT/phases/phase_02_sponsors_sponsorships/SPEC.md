@@ -19,7 +19,7 @@
 
 ## 2. Requirements
 
-- **R1:** Sponsor profiles are independent with unique immutable `sponsor_code` and support multiple current/past sponsorships.
+- **R1:** Sponsor profiles are independent with unique immutable `sponsor_code`, optional `national_id` / `secondary_phone`, `sponsor_type` (`individual` / `organization` / `group`), and support multiple current/past sponsorships with `sponsorship_type` (`private` / `general`) and `duration_label`.
 - **R2:** Changing a rate creates a new `sponsorship_rates` row with `effective_from` and closes the prior row—never alters past records.
 - **R3:** Creating an overlapping active sponsorship for the same orphan fails with `409 Conflict` unless an authorized override is recorded.
 - **R4:** Ending a sponsorship preserves both profiles and allows a new sponsor to link later without modifying the old contract.
@@ -47,8 +47,8 @@
 ## 6. Execution Slices *(check off sequentially as each passes verification)*
 
 - [ ] **S1 — Age Brackets & Rates:** Implement models/CRUD/policies for pre-migrated `age_brackets`, `sponsorship_rates`, and `sponsorship_rate_items`. Enforce `orphan_share + association_share = total_amount`.
-- [ ] **S2 — Sponsors:** Create `sponsors` table, CRUD routes, and independent sponsor profile Inertia page.
-- [ ] **S3 — Sponsorship Lifecycle & Concurrency Guard:** Implement `sponsorships` creation/pause/end inside `DB::transaction()` with `lockForUpdate()` on `orphans` row and documented overlap override.
+- [ ] **S2 — Sponsors:** Create `sponsors` models/CRUD routes and independent sponsor profile Inertia page (including `sponsor_type`, `national_id`, `secondary_phone`, and filters).
+- [ ] **S3 — Sponsorship Lifecycle & Concurrency Guard:** Implement `sponsorships` creation/pause/end (including `sponsorship_type` `private`/`general` and `duration_label`) inside `DB::transaction()` with `lockForUpdate()` on `orphans` row and documented overlap override.
 - [ ] **S4 — Alerts Engine:** Create `alerts` table and idempotent daily Scheduler command (plus manual trigger) for age transitions and end-age rules.
 - [ ] **S5 — UI Timelines & Integration Verification:** Wire sponsor timeline views (`AnnualPaymentTimeline`, `SponsorLineTimeline`, `SponsorStemTimeline`), run concurrency/regression tests, and confirm clean diff.
 

@@ -264,11 +264,13 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | Unique family ID |
 | `family_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | Permanent internal family code |
+| `family_book_number` | `VARCHAR(60)` | NULLABLE, INDEX | Official family booklet / registry number (`رقم العائلة`) — groups siblings during import & search |
 | `family_name` | `VARCHAR(255)` | NOT NULL | Display name |
 | `deceased_father_name` | `VARCHAR(255)` | NULLABLE | Key search field linking siblings |
 | `father_death_date` | `DATE` | NULLABLE | Date of death if known |
-| `mother_name` | `VARCHAR(255)` | NULLABLE | Mother's name |
+| `mother_name` | `VARCHAR(255)` | NULLABLE | Mother's name (`أم اليتيم`) |
 | `mother_status` | `VARCHAR(80)` | NULLABLE | Mother status |
+| `members_count` | `TINYINT UNSIGNED` | NULLABLE | Total household members (`عدد أفراد الأسرة`) |
 | `primary_phone` | `VARCHAR(30)` | NULLABLE | Primary phone |
 | `secondary_phone` | `VARCHAR(30)` | NULLABLE | Backup phone |
 | `area` | `VARCHAR(120)` | NULLABLE | District / area |
@@ -280,7 +282,7 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `created_at` | `TIMESTAMP` | — | Created timestamp |
 | `updated_at` | `TIMESTAMP` | — | Updated timestamp |
 
-**Indexes:** `INDEX (family_name)`, `INDEX (deceased_father_name)`, `INDEX (primary_phone)`, `INDEX (area)`, `INDEX (status)`
+**Indexes:** `INDEX (family_book_number)`, `INDEX (family_name)`, `INDEX (deceased_father_name)`, `INDEX (primary_phone)`, `INDEX (area)`, `INDEX (status)`
 
 **Relations:**
 - `families (1)` → `orphans (N)` via `orphans.family_id`.
@@ -296,11 +298,16 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | Internal PK |
 | `orphan_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | Permanent immutable orphan ID |
+| `legacy_serial` | `INT UNSIGNED` | NULLABLE, INDEX | Legacy Excel row serial (`ر.م`) for import traceability & reconciliation |
 | `family_id` | `BIGINT UNSIGNED` | FK → `families.id`, RESTRICT | Linked household |
 | `current_age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT, NULLABLE | Cached active age bracket |
 | `full_name` | `VARCHAR(255)` | NOT NULL | Child's full name |
+| `national_id` | `VARCHAR(60)` | NULLABLE, INDEX | National ID number (`الرقم الوطني`; `NULL` when foreign/unavailable) |
+| `is_foreign` | `BOOLEAN` | DEFAULT `false` | True if non-national (`أجنبي`) |
 | `gender` | `ENUM` | NOT NULL | `'male'`, `'female'` |
-| `birth_date` | `DATE` | NOT NULL | Birth date driving age bracket & alerts |
+| `birth_date` | `DATE` | NOT NULL | Birth date (age is computed dynamically; never hardcoded) |
+| `orphan_type` | `ENUM` | DEFAULT `'father_deceased'` | `'father_deceased'` (`يتيم الأب`), `'both_parents_deceased'` (`يتيم الأبوين`) |
+| `birth_order` | `TINYINT UNSIGNED` | NULLABLE | Child's order within family (`ترتيبه`) |
 | `benefit_status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'terminated'` |
 | `benefit_start_date` | `DATE` | NOT NULL | Start of association benefit |
 | `benefit_end_date` | `DATE` | NULLABLE | End/termination date |
@@ -311,7 +318,7 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `created_at` | `TIMESTAMP` | — | Created timestamp |
 | `updated_at` | `TIMESTAMP` | — | Updated timestamp |
 
-**Indexes:** `UNIQUE (orphan_code)`, `INDEX (family_id)`, `INDEX (full_name)`, `INDEX (benefit_status)`, `INDEX (sponsorship_status)`, `INDEX (birth_date)`
+**Indexes:** `UNIQUE (orphan_code)`, `INDEX (legacy_serial)`, `INDEX (national_id)`, `INDEX (family_id)`, `INDEX (full_name)`, `INDEX (orphan_type)`, `INDEX (benefit_status)`, `INDEX (sponsorship_status)`, `INDEX (birth_date)`
 
 **Relations:**
 - `orphans (N)` → `families (1)` via `family_id`.
@@ -358,9 +365,11 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | Unique sponsor PK |
 | `sponsor_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | Permanent immutable sponsor ID |
-| `full_name` | `VARCHAR(255)` | NOT NULL | Sponsor or organization name |
-| `sponsor_type` | `ENUM` | DEFAULT `'individual'` | `'individual'`, `'organization'` |
-| `phone` | `VARCHAR(30)` | NULLABLE | Contact phone |
+| `full_name` | `VARCHAR(255)` | NOT NULL | Sponsor, co-sponsors, family, or organization name |
+| `sponsor_type` | `ENUM` | DEFAULT `'individual'` | `'individual'`, `'organization'`, `'group'` (for shared/family sponsors) |
+| `national_id` | `VARCHAR(60)` | NULLABLE, INDEX | Personal ID / card number (`بطاقة شخصية`, e.g., `208644/ط`) |
+| `phone` | `VARCHAR(30)` | NULLABLE | Primary contact phone |
+| `secondary_phone` | `VARCHAR(30)` | NULLABLE | Secondary / alternate phone |
 | `email` | `VARCHAR(255)` | NULLABLE | Optional email |
 | `address` | `TEXT` | NULLABLE | Optional address |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'inactive'` |
@@ -368,7 +377,7 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `created_at` | `TIMESTAMP` | — | Created timestamp |
 | `updated_at` | `TIMESTAMP` | — | Updated timestamp |
 
-**Indexes:** `UNIQUE (sponsor_code)`, `INDEX (full_name)`, `INDEX (phone)`, `INDEX (status)`
+**Indexes:** `UNIQUE (sponsor_code)`, `INDEX (national_id)`, `INDEX (full_name)`, `INDEX (phone)`, `INDEX (status)`
 
 **Relations:**
 - `sponsors (1)` → `sponsorships (N)`, `receipts (N)`.
@@ -386,6 +395,9 @@ Relational transactional schema (MySQL / MariaDB InnoDB) for the Orphan Sponsors
 | `sponsor_id` | `BIGINT UNSIGNED` | FK → `sponsors.id`, RESTRICT | Sponsor |
 | `age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT | Bracket snapshot at creation |
 | `sponsorship_rate_id` | `BIGINT UNSIGNED` | FK → `sponsorship_rates.id`, RESTRICT | Rate version snapshot at creation |
+| `sponsorship_type` | `ENUM` | DEFAULT `'private'` | `'private'` (`خاصة`), `'general'` (`عامة`) |
+| `duration_label` | `VARCHAR(40)` | NULLABLE | Commitment period label (`مدة الكفالة`, e.g., `سنة`) |
+| `legacy_serial` | `INT UNSIGNED` | NULLABLE, INDEX | Legacy Excel row serial (`ر.م`) for import traceability |
 | `start_date` | `DATE` | NOT NULL | Contract start date |
 | `end_date` | `DATE` | NULLABLE | End date (`NULL` = active) |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'ended'` |

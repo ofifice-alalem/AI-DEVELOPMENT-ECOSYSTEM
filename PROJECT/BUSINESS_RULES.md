@@ -90,7 +90,7 @@ Canonical source of truth for all business rules derived from the master functio
 - **Precision:** Store all currency amounts as `DECIMAL(12, 2)` (never floats).
 - **Timezone & Dates:** Store timestamps in UTC; store financial months explicitly as `(billing_year, billing_month)` integers so reporting is timezone-safe.
 - **Printing & Paper Receipts:** Both collection and disbursement receipts must have print-ready layouts including signature/thumbprint space for guardians and unique receipt numbers.
-- **Search:** Support fast lookup by orphan name, `orphan_code`, deceased father name, mother/guardian name, phone number, family name, and area/address.
+- **Search:** Support fast lookup by orphan name, `orphan_code`, `national_id`, `legacy_serial`, `family_book_number`, deceased father name, mother/guardian name, phone number, family name, and area/address.
 
 ---
 

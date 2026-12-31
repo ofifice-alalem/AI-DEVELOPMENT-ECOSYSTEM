@@ -11,7 +11,8 @@
   - Migrations & models: `families`, `orphans`, `guardians` (plus temporary nullable FK link for `age_brackets` handled cleanly in order).
   - Immutable auto-generated `family_code` and `orphan_code` (`BR-02`).
   - Historical guardian assignment (auto-closes previous guardian `effective_to` and `is_current=false`) (`BR-04`).
-  - Search by orphan name, `orphan_code`, deceased father name, mother/guardian name, phone, family name, and area.
+  - Search by orphan name, `orphan_code`, `national_id`, `legacy_serial`, `family_book_number`, deceased father name, mother/guardian name, phone, family name, and area.
+  - Full support for `orphan_type` (`father_deceased` / `both_parents_deceased`), `is_foreign`, `birth_order`, `family_book_number`, and `members_count`.
   - Non-destructive benefit termination with date & reason (`BR-03`, `BR-08`).
   - React screens for families list/details, orphans list/profile (with `Tabs`), and guardian history.
 - **Out of Scope:** Sponsors, sponsorships, rates, receipts, disbursements, expenses, and in-kind aid.
@@ -47,7 +48,7 @@
 
 - [ ] **AC1 (R1):** Family with 4 children stores 4 independent orphan rows with unique `orphan_code` values that cannot be mutated.
 - [ ] **AC2 (R2):** Optional family fields accept `null` and can be updated later cleanly.
-- [ ] **AC3 (R3):** Search by deceased father name, phone, area, or `orphan_code` returns accurate paginated results.
+- [ ] **AC3 (R3):** Search by deceased father name, `family_book_number`, `national_id`, `legacy_serial`, phone, area, or `orphan_code` returns accurate paginated results, and forms persist `orphan_type`, `is_foreign`, `birth_order`, and `members_count`.
 - [ ] **AC4 (R4):** Changing guardian inside a transaction marks the old guardian `is_current=false` with `effective_to` set, and creates the new `is_current=true` guardian.
 - [ ] **AC5 (R5):** No hard-delete route exists; terminating benefit retains full record and writes an `audit_logs` entry.
 

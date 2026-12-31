@@ -245,11 +245,13 @@
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `family_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | معرف الأسرة الثابت |
+| `family_book_number` | `VARCHAR(60)` | NULLABLE, INDEX | رقم العائلة / القيد الرسمي (`رقم العائلة`) — يجمع الإخوة عند الاستيراد والبحث |
 | `family_name` | `VARCHAR(255)` | NOT NULL | اسم الأسرة |
 | `deceased_father_name` | `VARCHAR(255)` | NULLABLE | اسم الأب المتوفى (حقل بحث رئيسي) |
 | `father_death_date` | `DATE` | NULLABLE | تاريخ الوفاة |
-| `mother_name` | `VARCHAR(255)` | NULLABLE | اسم الأم |
+| `mother_name` | `VARCHAR(255)` | NULLABLE | اسم الأم (`أم اليتيم`) |
 | `mother_status` | `VARCHAR(80)` | NULLABLE | حالة الأم |
+| `members_count` | `TINYINT UNSIGNED` | NULLABLE | عدد أفراد الأسرة (`عدد أفراد الأسرة`) |
 | `primary_phone` / `secondary_phone` | `VARCHAR(30)` | NULLABLE | أرقام التواصل |
 | `area` | `VARCHAR(120)` | NULLABLE | المنطقة |
 | `address` | `TEXT` | NULLABLE | العنوان التفصيلي |
@@ -273,11 +275,16 @@
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف الداخلي |
 | `orphan_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | المعرف الدائم الثابت |
+| `legacy_serial` | `INT UNSIGNED` | NULLABLE, INDEX | الرقم التسلسلي القديم في الإكسل (`ر.م`) للمطابقة والاستيراد |
 | `family_id` | `BIGINT UNSIGNED` | FK → `families.id`, RESTRICT | الأسرة |
 | `current_age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT, NULLABLE | الفئة العمرية الحالية (cached) |
 | `full_name` | `VARCHAR(255)` | NOT NULL | الاسم الكامل |
+| `national_id` | `VARCHAR(60)` | NULLABLE, INDEX | الرقم الوطني (`NULL` للأجنبي أو غير المتوفر) |
+| `is_foreign` | `BOOLEAN` | DEFAULT `false` | `true` إذا كان أجنبياً (`أجنبي`) |
 | `gender` | `ENUM` | NOT NULL | `'male'`, `'female'` |
-| `birth_date` | `DATE` | NOT NULL | تاريخ الميلاد |
+| `birth_date` | `DATE` | NOT NULL | تاريخ الميلاد (العمر يُحسب ديناميكياً ولا يُخزَّن ثابتاً) |
+| `orphan_type` | `ENUM` | DEFAULT `'father_deceased'` | `'father_deceased'` (`يتيم الأب`), `'both_parents_deceased'` (`يتيم الأبوين`) |
+| `birth_order` | `TINYINT UNSIGNED` | NULLABLE | ترتيب اليتيم في الأسرة (`ترتيبه`) |
 | `benefit_status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'terminated'` |
 | `benefit_start_date` | `DATE` | NOT NULL | بدء الاستفادة |
 | `benefit_end_date` | `DATE` | NULLABLE | نهاية الاستفادة |
@@ -330,9 +337,10 @@
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | PK, AUTO_INCREMENT | المعرف |
 | `sponsor_code` | `VARCHAR(40)` | UNIQUE, NOT NULL | المعرف الدائم للكافل |
-| `full_name` | `VARCHAR(255)` | NOT NULL | الاسم أو الجهة |
-| `sponsor_type` | `ENUM` | DEFAULT `'individual'` | `'individual'`, `'organization'` |
-| `phone` / `email` / `address` | `VARCHAR`/`TEXT` | NULLABLE | التواصل |
+| `full_name` | `VARCHAR(255)` | NOT NULL | الاسم أو الجهة أو الكفلاء المشتركون |
+| `sponsor_type` | `ENUM` | DEFAULT `'individual'` | `'individual'`, `'organization'`, `'group'` (للكفالة العائلية/المشتركة) |
+| `national_id` | `VARCHAR(60)` | NULLABLE, INDEX | البطاقة الشخصية (`بطاقة شخصية`، مثل `208644/ط`) |
+| `phone` / `secondary_phone` / `email` / `address` | `VARCHAR`/`TEXT` | NULLABLE | بيانات التواصل (أساسي + احتياطي) |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'inactive'` |
 | `notes` | `TEXT` | NULLABLE | ملاحظات |
 | `created_at` / `updated_at` | `TIMESTAMP` | — | التواريخ |
@@ -353,6 +361,9 @@
 | `sponsor_id` | `BIGINT UNSIGNED` | FK → `sponsors.id`, RESTRICT | الكافل |
 | `age_bracket_id` | `BIGINT UNSIGNED` | FK → `age_brackets.id`, RESTRICT | الفئة عند الإنشاء |
 | `sponsorship_rate_id` | `BIGINT UNSIGNED` | FK → `sponsorship_rates.id`, RESTRICT | القيمة السارية عند الإنشاء |
+| `sponsorship_type` | `ENUM` | DEFAULT `'private'` | `'private'` (`خاصة`), `'general'` (`عامة`) |
+| `duration_label` | `VARCHAR(40)` | NULLABLE | مدة الكفالة (`سنة`...) |
+| `legacy_serial` | `INT UNSIGNED` | NULLABLE, INDEX | الرقم التسلسلي القديم في الإكسل (`ر.م`) للمطابقة |
 | `start_date` | `DATE` | NOT NULL | بداية الكفالة |
 | `end_date` | `DATE` | NULLABLE | نهاية الكفالة (`NULL` = نشطة) |
 | `status` | `ENUM` | DEFAULT `'active'` | `'active'`, `'paused'`, `'ended'` |
